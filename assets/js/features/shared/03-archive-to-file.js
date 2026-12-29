@@ -23,11 +23,13 @@
     try{ if(window.NutriAppData && typeof window.NutriAppData.getIngredients === "function") return asArray(window.NutriAppData.getIngredients()); }catch(_){}
     return asArray(readKey(ING_KEY));
   }
-  function getRecipes(){
-    try{ if(window.NutriStore && typeof window.NutriStore.getRecipes === "function") return asArray(window.NutriStore.getRecipes()); }catch(_){}
-    return asArray(readKey(REC_KEY));
+  // Ne pas confondre un stockage illisible avec une bibliothèque vide.
+  function readLinks(key){
+    const raw = localStorage.getItem(key);
+    const list = raw === null ? [] : JSON.parse(raw);
+    if(!Array.isArray(list)) throw new Error('Bibliothèque illisible');
+    return list;
   }
-  function getMenus(){ return asArray(readKey(MENU_KEY)); }
 
   function categoryLabel(item){
     const map = window.NutriIngredients && window.NutriIngredients.domain && window.NutriIngredients.domain.ING_CAT_LABEL_BY_ID;
@@ -56,11 +58,30 @@
       const u = usage.get(id) || { recipes:0, menus:0 };
       u[kind] += 1; usage.set(id, u);
     };
-    getRecipes().forEach(r => {
-      const seen = new Set();
-      asArray(r && r.rows).forEach(row => { const id = String(row && row.ingredientId || ""); if(id && !seen.has(id)){ seen.add(id); bump(id, "recipes"); } });
+    // Le moteur sait encore retrouver par nom une ancienne ligne sans ID valide.
+    const byId = new Set(), byName = new Map();
+    getIngredients().forEach(item => {
+      byId.add(String(item.id));
+      const key = String(item.name || '').trim().toLowerCase();
+      if(key && !byName.has(key)) byName.set(key, String(item.id));
     });
-    getMenus().forEach(m => {
+    let recipes, menus;
+    try{
+      recipes = readLinks(REC_KEY);
+      menus = readLinks(MENU_KEY);
+    }catch(_){
+      byId.forEach(id => usage.set(id, {unavailable:true}));
+      return usage;
+    }
+    recipes.forEach(r => {
+      const seen = new Set();
+      asArray(r && r.rows).forEach(row => {
+        const ref = String(row && row.ingredientId || "");
+        const id = byId.has(ref) ? ref : byName.get(String(row?.ingredientName || '').trim().toLowerCase());
+        if(id && !seen.has(id)){ seen.add(id); bump(id, "recipes"); }
+      });
+    });
+    menus.forEach(m => {
       const seen = new Set();
       asArray(m && m.lines).forEach(line => {
         if(line && line.kind === "ingredient"){ const id = String(line.sourceId || ""); if(id && !seen.has(id)){ seen.add(id); bump(id, "menus"); } }
@@ -70,6 +91,7 @@
   }
   function usageText(u){
     if(!u) return "";
+    if(u.unavailable) return "Liens impossibles à vérifier";
     const parts = [];
     if(u.recipes) parts.push(u.recipes + " recette" + (u.recipes > 1 ? "s" : ""));
     if(u.menus) parts.push(u.menus + " menu" + (u.menus > 1 ? "s" : ""));

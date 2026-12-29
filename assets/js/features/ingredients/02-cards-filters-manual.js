@@ -323,6 +323,8 @@ function cardHTML(data, usageIndex){
 }
 
 function upsertCard(data, usageIndex){
+  // v19.0.0 : la page Ingrédients de la maquette (assets/js/studio) dessine ses propres cartes.
+  if(ns.view && ns.view.active) return;
   if(!ingGrid) return;
   const existing = ingGrid.querySelector(`.card[data-id="${data.id}"]`);
   if(existing){
@@ -464,6 +466,8 @@ function _toNum(v){
 }
 
 function applyIngredientFilters(){
+  // v19.0.0 : rendu délégué à la vue enregistrée ; sans vue, l'ancien chemin ci-dessous est inchangé.
+  if(ns.view && ns.view.active && typeof ns.view.refresh === 'function') return ns.view.refresh();
   if(!ingGrid) return;
 
   const source = getIngredientStoreSnapshot();
@@ -510,7 +514,9 @@ function applyIngredientFilters(){
   window.NutriAppState?.publishLibraryState?.('ingredients', libraryState);
   const countEl = document.getElementById('ingCount');
   if(countEl){
-    countEl.textContent = String(libraryState.totalCount);
+    countEl.textContent = libraryState.visibleCount === libraryState.totalCount
+      ? String(libraryState.totalCount)
+      : libraryState.visibleCount + ' / ' + libraryState.totalCount;
     countEl.dataset.visibleCount = String(libraryState.visibleCount);
   }
   const emptyEl = document.getElementById('ingEmpty');
@@ -567,7 +573,9 @@ if(ingQuery){
 
 
 
+const createModalEl = () => document.getElementById('createModal');
 function clearManual(){
+  window.NutriStorageNotice?.clear(createModalEl());
   cm.name && (cm.name.value = '');
   cm.cat && (cm.cat.value = '');
   fillIngredientUnitForm(null);
@@ -585,7 +593,7 @@ function readManual(){
   const categoryLabel = ING_CAT_LABEL_BY_ID[categoryId] || '—';
   const allowedUnits = getAllowedUnitsFromForm();
   const data = {
-    id: editingId || ('ing_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+    id: editingId || newIngredientId(),
     name: name || 'Ingrédient',
     categoryId: categoryId || '',
     categoryLabel: categoryLabel,
@@ -607,9 +615,13 @@ function readManual(){
   return data;
 }
 
-function saveManual(){
+/* v19.2.0 — règle d'enregistrement d'un ingrédient, séparée de la lecture du formulaire. raw : objet au format de
+   readManual() ; editId : identifiant en modification, sinon null. Rend l'ingrédient enregistré, null si
+   l'utilisateur renonce (nom déjà pris), ou { error } si l'écriture est refusée. Règle inchangée. */
+function persistIngredient(raw, editId){
+  const editingId = editId || null;
   const previous = editingId ? getIngredientStoreSnapshot().find(it => String(it?.id) === String(editingId)) : null;
-  const data = normalizeIngredient({ ...(previous || {}), ...readManual() });
+  const data = normalizeIngredient({ ...(previous || {}), ...raw });
   const now = new Date().toISOString();
   if(!data.createdAt) data.createdAt = now;
   data.updatedAt = now;
@@ -621,7 +633,7 @@ function saveManual(){
     for(const it of getIngredientStoreSnapshot()){
       if(it && it.id && String(it.id) !== String(editingId) && nameKey(it.name) === k){
         alert('Nom déjà utilisé : "' + data.name + '".\nChoisis un autre nom ou modifie l\'ingrédient existant.');
-        return;
+        return null;
       }
     }
   }else{
@@ -629,23 +641,30 @@ function saveManual(){
     const existing = findByNameKey(k);
     if(existing && existing.id){
       const ok = confirm('"' + data.name + '" existe déjà.\n\nOK = Mettre à jour l\'existant\nAnnuler = Ne rien faire');
-      if(!ok) return; // on garde la modale ouverte
+      if(!ok) return null; // on garde la fenêtre ouverte
       data.id = String(existing.id); // on écrase l'existant
-      editingId = String(existing.id);
       if(existing.thumb && !data.thumb) data.thumb = existing.thumb;
       if(existing.sourceId && !data.sourceId) data.sourceId = existing.sourceId;
       if(existing.createdAt) data.createdAt = existing.createdAt;
     }
   }
 
-  upsertCard(data);
+  // L'écriture précède tout affichage : aucune carte sans donnée enregistrée.
   const storeWriteResult = upsertIngredientInStore(data);
   const saved = getIngredientStoreSnapshot().some(it => it && String(it.id) === String(data.id));
   if(storeWriteResult === false || !saved){
     console.error('[NutriIngredients] saveManual: ingredient not persisted', { id:data.id, name:data.name, storeWriteResult });
-    return;
+    return { error: window.NutriStorageNotice ? window.NutriStorageNotice.message('Ingrédients') : 'Enregistrement refusé.' };
   }
+  upsertCard(data);
   applyIngredientFilters();
+  return data;
+}
+function newIngredientId(){ return 'ing_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function saveManual(){
+  const saved = persistIngredient(readManual(), editingId);
+  if(!saved) return;
+  if(saved.error){ window.NutriStorageNotice?.show(createModalEl(), saved.error); return; }
   close();           // close only after persistence is confirmed
   clearManual();
 }
@@ -657,6 +676,9 @@ document.getElementById('btnCreateSave')?.addEventListener('click', saveManual);
 
 // Expose a small API for "Modifier" action from cards
 window.NutriAppOpenCreate = function(opts){
+  // v19.2.0 — la fenêtre de création est celle du Studio (assets/js/studio/06-fenetres-creation.js).
+  if(ns.editor && ns.editor.active && typeof ns.editor.open === 'function') return ns.editor.open(opts || {});
+  window.NutriStorageNotice?.clear(createModalEl());
   open();
   setMode('manual');
   const d = opts || {};
@@ -671,7 +693,8 @@ window.NutriAppOpenCreate = function(opts){
   if(cm.note) cm.note.value = d.note || '';
 };
   ns.store = Object.assign({}, ns.store || {}, { numOr0, nameKey, findByNameKey, countDuplicateNameKeys, getIngredientStoreSnapshot, upsertIngredientInStore, getRecipeStoreSnapshot, buildIngredientUsageIndex, getIngredientUsageMeta, usageStarsFromRate });
+  ns.actions = Object.assign({}, ns.actions || {}, { persistIngredient, newIngredientId });
   ns.ui = Object.assign({}, ns.ui || {}, {
-    badgeClass, formatUnitLabel, formatProfileLabel, encodeDataObject, buildIngredientPillsHTML, renderUsageStarsHTML, cardHTML, upsertCard, applyIngredientFilters, clearManual, readManual, saveManual
+    badgeClass, formatUnitLabel, formatProfileLabel, encodeDataObject, buildIngredientPillsHTML, renderUsageStarsHTML, cardHTML, upsertCard, applyIngredientFilters, clearManual, readManual, saveManual, getCardTone
   });
 })();

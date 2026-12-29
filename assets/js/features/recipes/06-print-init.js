@@ -65,14 +65,14 @@ function openPrintOverlay(htmlBody, docTitle){
   const blob = new Blob([doc], {type:"text/html;charset=utf-8"});
   const url = URL.createObjectURL(blob);
 
-  fr.src = url;
+  fr.contentWindow.location.replace(url);
   ov.style.display = "block";
 
   // Handlers one-time / safe
   const close = () => {
     try{ ov.style.display = "none"; }catch(e){}
     try{ URL.revokeObjectURL(url); }catch(e){}
-    try{ fr.src = "about:blank"; }catch(e){}
+    try{ fr.contentWindow.location.replace("about:blank"); }catch(e){}
   };
   const btnC = byId("btnPrintOverlayClose");
   const btnP = byId("btnPrintOverlayPrint");
@@ -150,6 +150,10 @@ function buildRecipeSheetHtml(r, scenarioParts){
     <div class="muted" style="margin-top:10px">Note: en mode Ajuster, les quantités et les macros sont recalculées à partir des portions affichées, sans modifier la recette sauvegardée.</div>
   `;
 }
+
+document.addEventListener('nutri:print-recipe', ({detail:recipe}) => {
+  openPrintOverlay(buildRecipeSheetHtml(recipe, getRecipeBaseParts(recipe)), 'Recette - ' + recipe.name);
+});
 
 function exportCurrentRecipePdf(){
   const recipe = getCurrentRecipe();

@@ -1,0 +1,20 @@
+/* NutriApp v19.0.0, étendu à la page Recettes en v19.1.0 — règles posées sur le document, hors de l'arbre d'ombre de la coque. */
+/* Police de la maquette (Manrope, SIL OFL 1.1 : assets/fonts/OFL.txt). */
+@font-face{font-family:M;font-weight:400;src:url(../../fonts/manrope-400.ttf)}
+@font-face{font-family:M;font-weight:700;src:url(../../fonts/manrope-700.ttf)}
+/* Maquette : html{scroll-padding-top} (un arbre d'ombre n'a pas d'élément html). */
+html{scroll-padding-top:96px}
+@media(max-width:760px){html{scroll-padding-top:80px}}
+/* Pages migrées (Ingrédients, Recettes, Menus depuis la v19.3.0, Échanges depuis la v19.4.0 : les quatre) : fond de la maquette (body{background:#f6f7ef}), ancienne page et ancien bouton + retirés de l'écran. */
+body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]){background:#f6f7ef}
+/* !important : 09-responsive-cousin-fix.css impose « .top{display:flex !important} », et la navigation pose un style en ligne sur le bouton. */
+body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]) .app--nutri>.top{display:none!important}
+body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]) :is(#btnOpenCreate,#btnOpenCreateRecipe,#btnOpenCreateMenu){display:none!important}
+/* L'ancien conteneur ne garde que ses fenêtres (en position fixe) : il ne doit occuper aucune place sous la page de la
+   maquette. !important : sous 860 px, 09-responsive-cousin-fix.css lui impose hauteur, marges et débordement en !important. */
+body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]) .app.app--nutri{height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+@media print{body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]) .app--nutri{display:none!important}}
+/* v19.3.0 — sous 680 px, 01-mobile-create-modal-no-xscroll-v2.css pose « html, body{overflow-x:hidden !important} » : body devient alors
+   son propre conteneur de défilement, sans défiler, et la barre du bas de l'Atelier de menu (position:sticky) ne reste plus collée
+   au bas de l'écran. Sur les pages migrées, le débordement horizontal reste coupé par html seul. */
+@media (max-width:680px){body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]){overflow-x:visible!important}}

@@ -182,13 +182,18 @@ function normalizeRecipe(raw){
   };
 }
 
+// v18.1.12 (constat W) : une entrée non reconnue (non-objet ou tableau) n'est plus transformée en fiche
+// fantôme à l'affichage. Elle reste dans le stockage : c'est NutriStorage qui en verrouille l'écriture.
+function isStoredEntry(raw){
+  return !!raw && typeof raw === 'object' && !Array.isArray(raw);
+}
 function loadRecipes(){
   const arr = safeJsonParse(NutriStorage.get(STORE_KEYS.recipes), []);
-  return Array.isArray(arr) ? arr.map(normalizeRecipe) : [];
+  return Array.isArray(arr) ? arr.filter(isStoredEntry).map(normalizeRecipe) : [];
 }
 function loadIngredients(){
   const arr = safeJsonParse(NutriStorage.get(STORE_KEYS.ingredients), []);
-  return Array.isArray(arr) ? arr.map(normalizeIngredient).filter(x=>x.id && x.name) : [];
+  return Array.isArray(arr) ? arr.filter(isStoredEntry).map(normalizeIngredient).filter(x=>x.id && x.name) : [];
 }
 
 
@@ -225,9 +230,11 @@ const NutriStore = (function(){
     window.ingredients = clone(arr);
     return arr;
   }
+  // v18.1.7 (constat B). Renvoie le résultat réel de l'écriture. En cas de refus :
+  // ni mémoire, ni événement, ni rafraîchissement.
   function setIngredients(list){
     const arr = Array.isArray(list) ? list.map(normalizeIngredient).filter(x=>x.id && x.name) : [];
-    NutriStorage.writeJSON(STORE_KEYS.ingredients, arr);
+    if(!NutriStorage.writeJSON(STORE_KEYS.ingredients, arr)) return false;
     window.ingredients = clone(arr);
     emit('ingredients:changed', clone(arr));
     return true;
@@ -239,7 +246,7 @@ const NutriStore = (function(){
   }
   function setRecipes(list){
     const arr = Array.isArray(list) ? list.map(normalizeRecipe) : [];
-    NutriStorage.writeJSON(STORE_KEYS.recipes, arr);
+    if(!NutriStorage.writeJSON(STORE_KEYS.recipes, arr)) return false;
     window.recipes = clone(arr);
     emit('recipes:changed', clone(arr));
     try{
@@ -253,22 +260,21 @@ const NutriStore = (function(){
     const sid = String(id || '');
     return getRecipes().find(r => String(r.id) === sid) || null;
   }
+  // Renvoie la recette enregistrée, ou null si l'écriture est refusée.
   function saveRecipe(recipe){
     const next = normalizeRecipe(recipe || {});
     const list = getRecipes();
     const idx = list.findIndex(r => String(r.id) === String(next.id));
     if(idx >= 0) list[idx] = next;
     else list.push(next);
-    setRecipes(list);
-    return next;
+    return setRecipes(list) ? next : null;
   }
   function deleteRecipe(id){
     const sid = String(id || '');
     const list = getRecipes();
     const next = list.filter(r => String(r.id) !== sid);
     const changed = next.length !== list.length;
-    if(changed) setRecipes(next);
-    return changed;
+    return changed && setRecipes(next);
   }
   return { getIngredients, setIngredients, getRecipes, setRecipes, getRecipeById, saveRecipe, deleteRecipe, subscribe, emit };
 })();

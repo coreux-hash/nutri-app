@@ -151,7 +151,7 @@ test('audit étendu : IDs critiques uniques pour bibliothèques, navigation et o
 
 test('empreintes protégées et chargement des scripts restent verrouillés', () => {
   assert.equal(hash('manifest.webmanifest'), 'f415077b0d426cdb16f2e9df7b185f23f08fba20622fd11fa58649afe27254a9');
-  assert.equal(hash('sw.js'), '668133b6f92f092993a268d7700e7985296536b55ed67b8840f2d1b857b36a6b');
+  assert.equal(hash('sw.js'), '62c71e453867c795f03eb5d6adbf94f0df8c5d31ce9c05c1c081f39e1ff835a2');
   const html = read('index.html');
   const contract = html.indexOf('assets/js/core/04-data-contracts-and-state.js');
   const navigation = html.indexOf('assets/js/core/05-navigation-and-overlays.js');

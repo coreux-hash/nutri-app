@@ -1,0 +1,21 @@
+# Documents de travail
+/Passation_NutriApp_*.md
+/qa/P1.md
+/qa/P2.md
+/qa/validation-*.txt
+/qa/**/*.jpg
+/qa/**/*.jpeg
+/qa/**/*.png
+/qa/**/*.webp
+
+# Sauvegardes personnelles
+*backup*.json
+*sauvegarde*.json
+
+# Fichiers produits par les outils
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini

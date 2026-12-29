@@ -58,8 +58,9 @@ async function ensureTesseractLoaded(){
     const s = document.createElement('script');
     s.src = src;
     s.async = true;
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
+    const timer = setTimeout(() => { s.remove(); resolve(false); }, 5000);
+    s.onload = () => { clearTimeout(timer); resolve(true); };
+    s.onerror = () => { clearTimeout(timer); resolve(false); };
     document.head.appendChild(s);
   });
 
@@ -541,7 +542,9 @@ async function runRecipeOcr(kind){
   try{
     const ocrFn = (typeof window.ocrRecognizeFileToText === 'function') ? window.ocrRecognizeFileToText : ocrRecognizeFileToText;
     const txt = await ocrFn(file, (m)=>{ if (st) st.textContent = m; });
+    if(txt == null) return;
     const clean = normalizeOcrText(txt);
+    if(!clean){ if(st) st.textContent = "Aucun texte détecté. Essaie une photo plus nette ou la saisie manuelle."; return; }
     if (textArea) textArea.value = clean;
     if (st) st.textContent = clean ? "OCR terminé." : "OCR terminé mais aucun texte détecté.";
   }catch(e){
@@ -739,6 +742,9 @@ function wireRecipeOcrListeners(){
     recipeSaveAndCloseFromCurrentState();
   });
 }
+// v19.2.0 — mêmes analyseurs pour la fenêtre du Studio.
+window.parseRecipeQuickImportText = parseRecipeQuickImportText;
+window.normalizeOcrText = normalizeOcrText;
 window.wireRecipeQuickImportListeners = wireRecipeQuickImportListeners;
 window.wireRecipeOcrListeners = wireRecipeOcrListeners;
 

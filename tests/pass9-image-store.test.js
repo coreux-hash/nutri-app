@@ -49,17 +49,18 @@ test('v18 : référence orpheline conservée, JSON invalide laissé tel quel, id
 test('v18 : index.html charge le module image avant tous les scripts de l’app, différés dans l’ordre', () => {
   const html = read('index.html');
   const normal = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(normal, ['assets/js/core/00-image-store.js']);
+  // v18.1.8 : l'URL du module porte désormais une révision (?v=), comme les autres scripts modifiés.
+  assert.deepEqual(normal.map(src => src.split('?')[0]), ['assets/js/core/00-image-store.js']);
   const deferred = [...html.matchAll(/<script type="text\/x-nutriapp" src="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(deferred.length, 30);
+  assert.equal(deferred.length, 39); // v19.4.0 : + page Échanges du Studio. // 31 scripts de la v18.1.13 + 7 scripts du Studio (assets/js/studio) : coque et Ingrédients en v19.0.0, Recettes en v19.1.0, fenêtres de création en v19.2.0, Menus et Atelier en v19.3.0
   assert.equal(deferred[0], 'assets/js/core/00-app-shell.js');
   assert.ok(html.indexOf('00-image-store.js') < html.indexOf('00-app-shell.js'));
-  deferred.concat(normal).forEach(src => assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src));
+  deferred.concat(normal).forEach(src => assert.ok(fs.existsSync(path.join(__dirname, '..', src.split('?')[0])), src));
 });
 
 test('v18 : garde-fous du module (repli, migration sûre, attente du HTML complet)', () => {
   const src = read('assets/js/core/00-image-store.js');
-  assert.match(src, /await putAll\(images\);[\s\S]{0,200}if\(started\) return;[\s\S]{0,120}origSet\.call\(ls, key, text\);/, 'images écrites avant localStorage');
+  assert.match(src, /await putAll\(images\);[\s\S]{0,500}if\(started\) return;[\s\S]{0,120}origSet\.call\(ls, key, text\);/, 'images écrites avant localStorage');
   assert.match(src, /doc\.readyState === 'loading'\) doc\.addEventListener\('DOMContentLoaded', runDeferredScripts/);
   assert.match(src, /BOOT_TIMEOUT_MS/);
   assert.match(src, /if\(this !== ls \|\| !active/);

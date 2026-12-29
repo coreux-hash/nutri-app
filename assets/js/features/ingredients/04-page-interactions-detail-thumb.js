@@ -24,6 +24,9 @@
     }
     return false;
   }
+  function alertWriteRefused(){
+    alert(window.NutriStorageNotice.message('Ingrédients'));
+  }
   function duplicateIngredientById(id){
     if(!id) return false;
     const source = (window.NutriAppData && typeof window.NutriAppData.findIngredientById === 'function')
@@ -38,13 +41,88 @@
     copy.name = (copy.name || 'Ingrédient') + ' (copie)';
     const ok = persistIngredientToStore(copy);
     if(ok === false){
-      console.warn('[NutriApp] Duplicate ingredient: store indisponible');
+      console.warn('[NutriApp] Duplicate ingredient: écriture refusée ou store indisponible');
+      alertWriteRefused();
       return false;
     }
     if(ns.ui && typeof ns.ui.applyIngredientFilters === 'function') ns.ui.applyIngredientFilters();
     else upsertCard(copy);
     return true;
   }
+  // v19.0.0 — actions appelables sans l'ancien balisage de carte. Les règles sont celles des gestionnaires
+  // ci-dessous, qui passent désormais par ces fonctions : une seule écriture de chaque règle.
+  function editIngredientById(id){
+    const it = window.NutriAppData?.findIngredientById ? window.NutriAppData.findIngredientById(id) : null;
+    if(!it){ alert('Ingrédient introuvable.'); return false; }
+    window.NutriAppOpenCreate ? window.NutriAppOpenCreate(it) : document.getElementById('btnOpenCreate')?.click();
+    return true;
+  }
+  function deleteIngredientWithChecks(id, fallbackName){
+    if(!id) return false;
+    const it = window.NutriAppData?.findIngredientById ? window.NutriAppData.findIngredientById(id) : null;
+    const name = it?.name || fallbackName || 'cet ingrédient';
+
+    const usage = window.NutriArchive?.computeUsage().get(String(id));
+    if(usage?.unavailable){
+      alert('Suppression impossible. Les liens ne peuvent pas être vérifiés.');
+      return false;
+    }
+    if(usage){
+      alert(`Suppression impossible. « ${name} » est utilisé dans ${usage.recipes} recette(s) et ${usage.menus} menu(s) en lien direct. Retire ou remplace ces liens avant de supprimer la carte.`);
+      return false;
+    }
+    if(!confirm(`Supprimer l’ingrédient “${name}” ?`)) return false;
+
+    const ok = window.NutriAppData?.deleteIngredientById ? window.NutriAppData.deleteIngredientById(id) : false;
+    if(!ok){
+      alert('Suppression refusée. Vérifie les liens et le stockage.');
+      return false;
+    }
+    return true;
+  }
+  const THUMB_MAX = 94 * 1024; // 94 KB
+  // '' si le fichier est accepté, sinon le texte du refus.
+  function checkThumbFile(file){
+    if(file.size > THUMB_MAX) return 'Max 94 KB';
+    if(!file.type.startsWith('image/')) return 'Fichier image uniquement';
+    return '';
+  }
+  // null : ingrédient introuvable (rien d'écrit) ; false : écriture refusée ; sinon l'ingrédient enregistré.
+  // Sur une copie : l'objet lu est aussi celui du cache mémoire.
+  function writeIngredientThumb(id, dataUrl){
+    if(!(id && window.NutriAppData && typeof window.NutriAppData.findIngredientById === 'function')) return null;
+    const it = window.NutriAppData.findIngredientById(id);
+    if(!it) return null;
+    const next = { ...it, thumb:dataUrl };
+    if(!upsertIngredientInStore(next)) return false;
+    upsertCard(next);
+    return next;
+  }
+  function setThumbFromFile(id, file, done){
+    const finish = result => { if(typeof done === 'function') done(result); };
+    if(!file){ finish({ ok:false, error:'' }); return; }
+    const refusal = checkThumbFile(file);
+    if(refusal){ finish({ ok:false, error:refusal }); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const saved = writeIngredientThumb(String(id || ''), String(reader.result || ''));
+      if(saved === false){ alertWriteRefused(); finish({ ok:false, error:'' }); return; }
+      if(!saved){ finish({ ok:false, error:'Ingrédient introuvable.' }); return; }
+      finish({ ok:true, ingredient:saved });
+    };
+    reader.onerror = () => finish({ ok:false, error:'Photo illisible. Essaie une autre image.' });
+    reader.readAsDataURL(file);
+  }
+  function removeThumb(id){
+    if(!confirm("Retirer la photo de cet ingrédient ? Cette action est irréversible.")) return false;
+    const saved = writeIngredientThumb(String(id || ''), '');
+    if(saved === false){ alertWriteRefused(); return false; }
+    return !!saved;
+  }
+  ns.actions = Object.assign({}, ns.actions || {}, {
+    editIngredientById, duplicateIngredientById, deleteIngredientById:deleteIngredientWithChecks,
+    checkThumbFile, setThumbFromFile, removeThumb
+  });
   // Le drawer est piloté avec la navigation et la pile d’overlays centrales.
   // La navigation globale est pilotée par NAV_REGISTRY dans core/05-navigation-and-overlays.js.
 
@@ -138,16 +216,7 @@
       if(action === 'delete'){
         const id = card?.dataset?.id;
         if(!id) return;
-
-        const it = window.NutriAppData?.findIngredientById ? window.NutriAppData.findIngredientById(id) : null;
-        const name = it?.name || card.querySelector('.cardTitle')?.textContent || 'cet ingrédient';
-
-        if(!confirm(`Supprimer l’ingrédient “${name}” ?`)) return;
-
-        const ok = window.NutriAppData?.deleteIngredientById ? window.NutriAppData.deleteIngredientById(id) : false;
-        if(!ok){
-          console.warn('[NutriApp] Delete: id introuvable ou store indisponible:', id);
-        }
+        if(!deleteIngredientWithChecks(id, card.querySelector('.cardTitle')?.textContent)) return;
         card.remove();
         try{ window.NutriIngredients?.ui?.applyIngredientFilters?.(); }catch(_){ }
       }
@@ -301,7 +370,6 @@
 
 // Thumb upload (max 94 KB) for ingredient vignettes
 (function(){
-  const MAX = 94 * 1024; // 94 KB
   document.addEventListener('change', (e)=>{
     const input = e.target;
     if(!(input instanceof HTMLInputElement)) return;
@@ -320,19 +388,12 @@
       ph.classList.remove('hidden');
       return;
     }
-    if(file.size > MAX){
+    const refusal = checkThumbFile(file);
+    if(refusal){
       input.value = '';
       img.classList.add('hidden');
       ph.classList.remove('hidden');
-      err.textContent = 'Max 94 KB';
-      err.classList.remove('hidden');
-      return;
-    }
-    if(!file.type.startsWith('image/')){
-      input.value = '';
-      img.classList.add('hidden');
-      ph.classList.remove('hidden');
-      err.textContent = 'Fichier image uniquement';
+      err.textContent = refusal;
       err.classList.remove('hidden');
       return;
     }
@@ -340,22 +401,19 @@
     const rm = wrap.querySelector('.thumbRemove');
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
+
+      // Persist with ingredient — sur une copie : l'objet lu est aussi celui du cache mémoire.
+      const card = input.closest('.card');
+      const id = card ? String(card.getAttribute('data-id') || '') : '';
+      if(writeIngredientThumb(id, dataUrl) === false){
+        input.value = '';
+        alertWriteRefused();
+        return;
+      }
       img.src = dataUrl;
       img.classList.remove('hidden');
       ph.classList.add('hidden');
       if(rm) rm.classList.remove('hidden');
-
-      // Persist with ingredient
-      const card = input.closest('.card');
-      const id = card ? String(card.getAttribute('data-id') || '') : '';
-      if(id && window.NutriAppData && typeof window.NutriAppData.findIngredientById === 'function'){
-        const it = window.NutriAppData.findIngredientById(id);
-        if(it){
-          it.thumb = dataUrl;
-          upsertIngredientInStore(it);
-          upsertCard(it);
-        }
-      }
     };
     reader.readAsDataURL(file);
   });
@@ -372,8 +430,15 @@
     const card = btn.closest('.card');
     const wrap = btn.closest('.thumb');
     if(!card || !wrap) return;
+    if(!confirm("Retirer la photo de cet ingrédient ? Cette action est irréversible.")) return;
 
     const id = String(card.getAttribute('data-id') || '');
+    // Écriture d'abord : en cas de refus, la photo reste affichée.
+    if(writeIngredientThumb(id, '') === false){
+      alertWriteRefused();
+      return;
+    }
+
     const img = wrap.querySelector('.thumbPreview');
     const ph  = wrap.querySelector('.thumbPlaceholder');
     const err = wrap.querySelector('.thumbError');
@@ -387,15 +452,6 @@
     }
     if(ph) ph.classList.remove('hidden');
     btn.classList.add('hidden');
-
-    if(id && window.NutriAppData && typeof window.NutriAppData.findIngredientById === 'function'){
-      const it = window.NutriAppData.findIngredientById(id);
-      if(it){
-        it.thumb = '';
-        upsertIngredientInStore(it);
-        upsertCard(it);
-      }
-    }
   });
 })();
 })();

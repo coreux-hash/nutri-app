@@ -104,6 +104,7 @@
   btnOpenIng && btnOpenIng.addEventListener('click', ()=> open('ingredients'));
   btnOpenRec && btnOpenRec.addEventListener('click', ()=> open('recipes'));
   btnOpenMen && btnOpenMen.addEventListener('click', ()=> open('menus'));
+  btnApply?.addEventListener('click', close);
   btnClose && btnClose.addEventListener('click', close);
   btnBack && btnBack.addEventListener('click', close);
   overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
@@ -122,6 +123,7 @@
       const q = document.getElementById('recipeSearch'); if(q) q.value = '';
       const cat = document.getElementById('recipeFilter'); if(cat) cat.value = 'all';
       const sort = document.getElementById('recipeSort'); if(sort) sort.value = 'name';
+      q?.dispatchEvent(new Event('input', {bubbles:true}));
     }
   });
 

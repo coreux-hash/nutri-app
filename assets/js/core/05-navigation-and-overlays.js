@@ -162,7 +162,13 @@
         const trigger = connected(pendingTrigger) && (!element || !element.contains(pendingTrigger))
           ? pendingTrigger
           : (connected(active) && (!element || !element.contains(active)) ? active : lastExternalFocus);
-        if(!returnFocus.has(config.id)) returnFocus.set(config.id, trigger || null);
+        let opener = trigger?.closest?.('button, a, input, [tabindex]') || trigger;
+        if(config.id === 'recipeConvert'){
+          const card = Array.from(doc.querySelectorAll('#recipeList .recipeCard')).find(c => c.dataset.recipeId === element.dataset.recipeId);
+          opener = card?.querySelector('.kebabBtn') || opener;
+        }
+        if(config.id === 'filters') opener = doc.getElementById('topFilterButton') || opener;
+        if(!returnFocus.has(config.id)) returnFocus.set(config.id, opener || null);
         model.open(config.id);
       }else if(!visible && tracked){
         const wasTop = model.top() === config.id;
@@ -178,11 +184,48 @@
         try{ if(element.inert !== hidden) element.inert = hidden; }catch(_){ }
       }
     }
+    // Une entrée par niveau, sans enregistrer le contenu des formulaires.
+    const history = win.history;
+    let traversing = false;
+    const depth = () => model.snapshot().filter(id => id !== 'drawer').length;
+    function syncHistory(){
+      if(traversing || !history?.go) return;
+      const previous = history.state?.nutriDepth || 0;
+      const count = depth();
+      if(count < previous){
+        traversing = true;
+        history.go(count - previous);
+        return;
+      }
+      for(let n = previous + 1; n <= count; n++){
+        history.pushState({...history.state, nutriDepth:n}, '');
+      }
+    }
+    if(history?.go) win.addEventListener('popstate', event => {
+      const target = event.state?.nutriDepth || 0;
+      if(!traversing && depth() > target){
+        traversing = true;
+        for(let left = model.depth(); left && depth() > target; left--){
+          requestClose(model.top());
+          syncAll();
+        }
+      }
+      // Avancer ne doit pas recréer une saisie déjà fermée.
+      if(target > depth()) history.replaceState({...event.state, nutriDepth:depth()}, '');
+      traversing = false;
+      syncHistory();
+    });
     function syncAll(){
+      const previousTop = model.top();
       const closed = [];
       configs.forEach(config => syncOne(config, closed));
       syncStacking();
       syncScroll();
+      syncHistory();
+      if(model.top() !== previousTop){
+        const initial = {print:'btnPrintOverlayPrint',recipeConvert:'recipeConvertIngredientName',recipeScenario:'btnBackToList'}[model.top()];
+        if(initial && !closed.length) doc.getElementById(initial)?.focus();
+      }
       const target = closed.length ? closed[closed.length - 1] : null;
       if(target) restoreWhenAllowed(target);
       return model.snapshot();
@@ -235,6 +278,7 @@
       ['exchangeShare','exchangeShareOverlay',visibleByHiddenClass,'btnExchangeShareClose'],
       ['exchangeImport','exchangeImportOverlay',visibleByHiddenClass,'btnExchangeClose'],
       ['archive','archiveOverlay',visibleByHiddenClass,'btnArchiveClose'],
+      ['export','exportOverlay',visibleByHiddenClass,'btnExportClose'],
       ['recipeConvert','recipeConvertOverlay',visibleByHiddenClass,'btnRecipeConvertCancel']
     ];
     definitions.forEach(([id, elementId, visible, closeButtonId]) => register({
@@ -302,7 +346,8 @@
         if(!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if(event.shiftKey && doc.activeElement === first){ event.preventDefault(); last.focus(); }
+        if(!element.contains(doc.activeElement)){ event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+        else if(event.shiftKey && doc.activeElement === first){ event.preventDefault(); last.focus(); }
         else if(!event.shiftKey && doc.activeElement === last){ event.preventDefault(); first.focus(); }
         return;
       }

@@ -142,7 +142,12 @@ function writeSuiviExport(id, on, allIds){
   try{ localStorage.setItem(SUIVI_EXPORT_KEY, JSON.stringify(Array.from(set))); }catch(_){}
 }
 
+// v19.1.0 — la sélection « Suivi » reste lue et écrite ici ; le Studio appelle ces deux fonctions.
+ns.actions = Object.assign({}, ns.actions || {}, { readSuiviExport, writeSuiviExport });
+
 function renderRecipeList(){
+  // v19.1.0 — la page Recettes est dessinée par le Studio (assets/js/studio/05-page-recettes.js).
+  if(ns.view && ns.view.active && typeof ns.view.refresh === 'function') return ns.view.refresh();
   const listEl = byId("recipeList");
   if(!listEl) return;
 
@@ -204,10 +209,13 @@ function renderRecipeList(){
   window.NutriAppState?.publishLibraryState?.('recipes', libraryState);
   const countEl = byId("recipeCount");
   if(countEl){
-    countEl.textContent = String(libraryState.totalCount);
+    countEl.textContent = libraryState.visibleCount === libraryState.totalCount
+      ? String(libraryState.totalCount)
+      : libraryState.visibleCount + ' / ' + libraryState.totalCount;
     countEl.dataset.visibleCount = String(libraryState.visibleCount);
   }
 
+  const knownIds = window.NutriAppData.ingredientIds();
   for(const {r,t,partCount,ingredientCount,per} of filtered){
     const card = document.createElement("article");
     card.className = "recipeCard libCardShell";
@@ -258,6 +266,14 @@ function renderRecipeList(){
       </div>
     `;
 
+    if(window.NutriAppData.missingRecipeRows(r, knownIds).length){
+      const stats = card.querySelector('.libCardStats');
+      const message = document.createElement('strong');
+      message.textContent = 'Source absente';
+      message.style.gridColumn = '1 / -1';
+      stats.setAttribute('aria-label', 'Valeurs indisponibles');
+      stats.replaceChildren(message);
+    }
     const thumbEl = card.querySelector('[data-thumb]');
     renderRecipeThumb(thumbEl, r);
     if(thumbEl){

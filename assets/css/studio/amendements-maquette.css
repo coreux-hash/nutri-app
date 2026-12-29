@@ -1,0 +1,76 @@
+/* NutriApp v19.0.3 — amendements à la maquette v1.8, décidés par le propriétaire. Chargé après maquette-v1.8.css.
+   qa/studio-compare.py applique ce fichier et qa/studio-amendements.js à la maquette avant de mesurer :
+   la référence est « maquette + amendements ». */
+/* 27 décembre 2026 — format de carte figé.
+   Recto : le nom tient sur UNE ligne, coupé par une ellipse. */
+.flipcard .front .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Verso : le titre tient aussi sur une ligne, pour que les lignes Profil, Unité, Recettes gardent leur place. */
+.flipcard .vbody h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Verso : début de la note de l'ingrédient (ancien libellé, recette d'origine…), sur 3 lignes au plus.
+   La page réduit ce nombre quand la place manque, et retire la zone plutôt que de faire défiler le verso.
+   La note entière reste dans la fiche complète. Rien si la note est vide. */
+.vbody .vnote{padding-top:7px;font-size:12.5px;line-height:1.3}
+.vbody .vnote span{display:block;color:#2b5743}
+.vbody .vnote b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-top:2px;font-weight:400;overflow-wrap:anywhere}
+/* Compact : le verso n'a pas la place. */
+.compact .vbody .vnote{display:none}
+/* v19.1.0 — même règle pour les recettes (accord du propriétaire, 27 décembre 2026) : nom sur une ligne au recto. */
+.flipcard .front.tile .content strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v19.2.3 — retour du propriétaire (28 décembre 2026) : dans la fenêtre de recette, les cases de quantité d'une ligne sont plus petites. */
+.editor .rline .qty button{width:32px;min-height:34px;height:34px;border-radius:10px}
+.editor .rline .qty input{width:58px;min-height:34px;height:34px;padding:2px 6px;font-size:14px;border-radius:10px}
+.editor .rline .qty select{min-width:58px;min-height:34px;height:34px;padding:2px 4px;font-size:13px;border-radius:10px}
+.editor .rline .qty svg{width:14px;height:14px}
+/* v19.3.1 — retour du propriétaire (28 décembre 2026) : la carte de menu est moins haute. Son recto ne porte plus le statut, le
+   nombre de recettes ni les pastilles des moments (01-rendu.js : ils se lisent au verso, sous le nom). En Collection, la hauteur
+   passe de 236 à 204 px ; sous 500 px, où le verso détaille les quatre moments, de 360 à 300 px. Ces deux valeurs sont les plus
+   petites qui laissent le verso entier sans défilement (mesuré : il lui manquait 13 px à 190, et 29 px à 269 sur téléphone).
+   La rangée « catégorie + colis » reste en bas de la carte, où les pastilles la poussaient. */
+/* v19.4.7 — décisions du propriétaire (28 décembre 2026), après maquettes. Les trois règles de la v19.3.1 (204 px, 300 px, rangée
+   du bas poussée) sont remplacées.
+   Recto : total du menu (01-rendu.js, menuTotal) — mention au-dessus des cases, cases à 6 px de la catégorie comme sur les cartes
+   d'ingrédient et de recette. Objectif sur une ligne, pour que toutes les cartes aient la même hauteur. */
+.book.menus .flipcard .front.tile .tools{margin-top:0}
+.book.menus .flipcard .front.tile .stats{margin-top:0}
+.book.menus.dense .flipcard .front.tile .stats{margin-top:auto}
+.book.menus .tile .tcount{font-size:11px;font-style:italic;color:#4d6359;line-height:13px;min-height:13px;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book.menus .content small:not(.tcount){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.35em}
+/* Détail des quatre moments au verso : la maquette ne le stylait que sous 500 px. */
+.book.menus .summaryLines div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid #143d3320;font-size:13px}
+.book.menus .summaryLines span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.book.menus .summaryLines b{flex:none}
+/* Collection : la carte du téléphone (photo en haut) à toutes les largeurs — 322 × 348 px en 4 colonnes à 1460 px, 364 × 348 px à 390 px.
+   Le verso détaille les quatre moments partout. La mosaïque montre ses trois photos (la troisième était coupée sous 500 px). */
+.book.menus:not(.dense) .flipcard .front.tile{min-height:0}
+.book.menus:not(.dense) .mosaic .cover{height:auto}
+.book.menus:not(.dense) .summaryLines{display:block;margin-top:6px}
+.book.menus:not(.dense) .vbody p{display:none}
+@media(min-width:501px){
+ .book.menus:not(.dense){grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+ .book.menus:not(.dense) .tile{display:flex;flex-direction:column;gap:5px}
+ .book.menus:not(.dense) .tile>.cover{min-height:0;height:145px}
+ .book.menus:not(.dense) .content strong{font-size:21px}
+ .book.menus:not(.dense) .content small:not(.tcount){font-size:14px}
+}
+/* Compact : 176 px de haut, inchangé. La mention n'y tient pas : un total partiel est marqué par un pointillé dans la case kcal.
+   Verso : les quatre moments sur deux colonnes, puis une seule rangée × · Modifier · Copier · Fiche, le × à l'extrémité gauche. */
+.book.menus.dense .tile .tcount{display:none}
+.book.menus.dense .tile .stats.partial .stat:first-child{outline:1.5px dashed #173f31;outline-offset:-4px}
+.book.menus.dense .summaryLines{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;margin-top:4px}
+.book.menus.dense .summaryLines div{padding:4px 0;font-size:12.5px}
+.book.menus .vbar{display:flex;flex-direction:column;gap:var(--space);flex:none}
+.book.menus.dense .vbar{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:6px}
+.book.menus.dense .vbar :is(.editbar,.footbar){display:contents}
+.book.menus.dense .flipcard .erase{order:1}
+.book.menus.dense .flipcard .primary{order:2}
+.book.menus.dense .flipcard .duplicate{order:3}
+.book.menus.dense .flipcard .vfiche{order:4}
+/* v19.4.8 — décision du propriétaire (28 décembre 2026), après maquettes : plus de carte étirée entre 501 et 830 px de large.
+   1. Largeur minimale d'une colonne abaissée à 340 px (maquette : 386 px pour les recettes, 380 et 395 px en Compact) : à 768 px,
+      deux colonnes de 355 à 359 px au lieu d'une carte de 728 px. Aux largeurs 1024, 1460 et 1900 px, le nombre de colonnes ne change pas.
+   2. De 501 à 723 px, là où une seule colonne tient, la carte est plafonnée à 480 px et centrée. */
+.book:not(.menus):not(.dense){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.book.dense{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+@media(min-width:761px){.grid.compact{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
+@media(min-width:501px) and (max-width:760px){.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}}
+@media(min-width:501px) and (max-width:723px){.book .flipcard,.grid.compact .flipcard{width:100%;max-width:480px;justify-self:center}}

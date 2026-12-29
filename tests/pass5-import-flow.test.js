@@ -19,7 +19,7 @@ test('v17 : point d’entrée unique et JSON replié présents une seule fois', 
 test('v17 : couche CSS du parcours chargée en dernier et présente', () => {
   const link = 'assets/css/ui/shared/10-exchange-import-flow.css';
   assert.ok(fs.existsSync(path.join(root, link)));
-  const links = [...html.matchAll(/<link href="([^"]+\.css)"/g)].map(m => m[1]);
+  const links = [...html.matchAll(/<link href="([^"]+\.css)(?:\?[^"]*)?"/g)].map(m => m[1]);
   assert.ok(links.indexOf(link) > links.indexOf('assets/css/ui/shared/09-responsive-cousin-fix.css'), 'chargée après 09');
 });
 
@@ -32,7 +32,9 @@ test('v17 : routage par schéma et garde-fous croisés câblés', () => {
   assert.match(bk, /window\.NutriBackupUI/);
   assert.match(bk, /data-backup-to-exchange/);
   // le moteur d'import n'est pas modifié : importPack reste en add_copy
-  assert.match(ex, /importPack\(currentPack, \{ mode:"add_copy" \}\)/);
+  // v19.4.0 : appel déplacé dans applyPack, seul endroit où l'import est lancé.
+  assert.match(ex, /return importPack\(pack, \{ mode:"add_copy" \}\);/);
+  assert.equal((ex.match(/importPack\(pack, \{ mode:/g) || []).length, 1);
 });
 
 test('v17 : detectImportKind route correctement', () => {

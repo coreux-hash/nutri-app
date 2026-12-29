@@ -65,9 +65,28 @@
     const key = STORAGE_KEYS_SAFE.recipes || "nutriapp.recipes.v2";
     return writeJSON(key, list);
   }
-  function getMenus(){ return asArray(readJSON(MENU_KEY, [])); }
+  // v18.1.11 (constat X) : la clé des menus est lue et écrite par la façade NutriStorage, qui refuse
+  // d'écrire par-dessus une valeur illisible. Une valeur illisible n'est pas une bibliothèque vide.
+  function menusUnreadable(){
+    const storage = window.NutriStorage;
+    if(storage && typeof storage.libraryState === "function") return storage.libraryState(MENU_KEY) === "unreadable";
+    try{
+      const raw = localStorage.getItem(MENU_KEY);
+      return raw != null && raw !== "" && !Array.isArray(JSON.parse(raw));
+    }catch(_){ return true; }
+  }
+  // v18.1.12 (constat W) : une entrée non reconnue (non-objet ou tableau) n'entre dans aucun paquet ni aucune comparaison.
+  function isRejectedEntry(raw){
+    const contracts = window.NutriAppState;
+    if(contracts && typeof contracts.isRejectedEntry === "function") return contracts.isRejectedEntry(raw);
+    return !raw || typeof raw !== "object" || Array.isArray(raw);
+  }
+  function getMenus(){ return menusUnreadable() ? [] : asArray(readJSON(MENU_KEY, [])).filter(item => !isRejectedEntry(item)); }
   function setMenus(list){
-    const ok = writeJSON(MENU_KEY, asArray(list));
+    const storage = window.NutriStorage;
+    const ok = menusUnreadable() ? false
+      : (storage && typeof storage.writeJSON === "function" ? storage.writeJSON(MENU_KEY, asArray(list)) === true : writeJSON(MENU_KEY, asArray(list)));
+    if(!ok) return false;
     try{
       if(window.NutriStore && typeof window.NutriStore.emit === "function") window.NutriStore.emit("menus:changed", asArray(list));
     }catch(_){}
@@ -259,6 +278,19 @@
   function buildImportPreview(pack){
     const report = validatePack(pack);
     const payload = pack && pack.payload ? pack.payload : {};
+    // v18.1.10 : exchange.v1 ne transporte que l'identifiant d'une catégorie de recette. Le dire.
+    try{
+      const domain = window.CategoryDomain;
+      if(report.ok && domain && typeof domain.isValidRecipeCategory === 'function'){
+        const unknown = new Set();
+        let count = 0;
+        asArray(payload.recipes).forEach(item => {
+          const id = String(item && item.categoryId || '').trim();
+          if(id && !domain.isValidRecipeCategory(id)){ unknown.add(id); count += 1; }
+        });
+        if(count) report.warnings.push(count + ' recette(s) utilisent une catégorie personnalisée inconnue sur cet appareil (' + Array.from(unknown).slice(0,5).join(', ') + '). Un paquet de cartes transporte son identifiant, pas son nom ni sa couleur.');
+      }
+    }catch(_){ }
     const conflicts = [
       ...conflictList("ingredient", payload.ingredients, getIngredients()),
       ...conflictList("recipe", payload.recipes, getRecipes()),
@@ -294,9 +326,23 @@
     return label;
   }
   function titleKey(item){ return nameKey(item && (item.title || item.name)); }
+  // Message de refus quand une bibliothèque stockée est illisible (ingrédients, recettes ou menus).
+  // Le texte vient de la transaction commune : il nomme la bibliothèque et n'annonce aucun succès.
+  function importBlockedMessage(){
+    const data = window.NutriAppData;
+    const libs = data && typeof data.unreadableLibraries === "function" ? data.unreadableLibraries() : [];
+    // v18.1.12 (constat W) : la transaction refuse aussi une bibliothèque qui contient une entrée non reconnue.
+    const text = data && typeof data.importBlockedMessage === "function" ? data.importBlockedMessage() : "";
+    if(text) return text;
+    if(libs.length || menusUnreadable()) return "Import non appliqué : les menus stockés dans ce navigateur sont illisibles. Rien n’a été écrit et la valeur d’origine est conservée.";
+    return "";
+  }
   function importPack(pack, opts){
     const validation = validatePack(pack);
     if(!validation.ok) return { ok:false, error:validation.errors.join(" · "), report:validation };
+    // v18.1.11 : refus avant toute lecture des bibliothèques, avec ou sans menu dans le paquet.
+    const blocked = importBlockedMessage();
+    if(blocked) return { ok:false, error:blocked, unreadable:true };
     const payload = pack.payload || {};
     const oldToNewIngredients = new Map();
     const oldToNewRecipes = new Map();
@@ -377,6 +423,33 @@
     };
   }
 
+  /* v19.4.0 — import d'un paquet validé, extrait du bouton « Ajouter à ma bibliothèque » (même ordre, mêmes messages) :
+     1. refus si une bibliothèque est illisible, avant toute écriture (v18.1.11, constat X) ;
+     2. photos du paquet enregistrées et confirmées avant les bibliothèques (v18.1.9, constat D) ;
+     3. import en copie, sans écraser.
+     hooks : { onPhotos(), stillCurrent() }. Renvoie le résultat d'importPack, ou { ok:false, error, blocked | photos | changed }. */
+  async function applyPack(pack, hooks){
+    const h = hooks || {};
+    const blocked = importBlockedMessage();
+    if(blocked) return { ok:false, blocked:true, error:blocked };
+    const imageStore = window.NutriImageStore;
+    if(imageStore && typeof imageStore.prepare === "function"){
+      if(typeof h.onPhotos === "function") h.onPhotos();
+      try{
+        await imageStore.prepare(imageStore.collectImages(pack));
+      }catch(err){
+        console.error(err);
+        return { ok:false, photos:true, error:"Import non appliqué : les photos de ce paquet n’ont pas pu être enregistrées dans ce navigateur. Rien n’a été écrit." };
+      }
+      if(typeof h.stillCurrent === "function" && !h.stillCurrent()) return { ok:false, changed:true, error:"Contenu modifié pendant l’enregistrement des photos. Valide de nouveau le paquet." };
+    }
+    return importPack(pack, { mode:"add_copy" });
+  }
+
+  const SENDER_KEY = "nutriapp.exchange.sender.v1";
+  function readSender(){ try{ return localStorage.getItem(SENDER_KEY) || ""; }catch(_){ return ""; } }
+  function writeSender(value){ try{ localStorage.setItem(SENDER_KEY, String(value || "")); }catch(_){} }
+
   function downloadJSON(payload, filename){
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
     const url = URL.createObjectURL(blob);
@@ -448,11 +521,11 @@
           <h4>${escapeHtml(title)}</h4>
           ${sender ? `<p class="exchangeSender">De ${escapeHtml(sender)}</p>` : ""}
           ${message ? `<p>${escapeHtml(message)}</p>` : ""}
-          <div class="exchangeMiniStats">
+          ${opts?.hideStats ? "" : `<div class="exchangeMiniStats">
             <span><b>${escapeHtml(counts.ingredients || 0)}</b> ingrédients</span>
             <span><b>${escapeHtml(counts.recipes || 0)}</b> recettes</span>
             <span><b>${escapeHtml(counts.menus || 0)}</b> menus</span>
-          </div>
+          </div>`}
         </div>
       </div>
     `;
@@ -502,12 +575,9 @@
       return null;
     }
     if(preview){
-      preview.innerHTML = renderPackVisual(pack, { eyebrow:"Prêt à envoyer" }) + shareIncludedMarkup(pack);
+      preview.innerHTML = renderPackVisual(pack, { eyebrow:pack.dependencies?.missing?.length ? "Paquet incomplet" : "Prêt à envoyer", hideStats:true }) + shareIncludedMarkup(pack);
     }
-    const counts = pack.meta.counts || {};
-    if(status){
-      status.textContent = `Paquet exchange.v1 : ${counts.ingredients || 0} ingrédient(s), ${counts.recipes || 0} recette(s), ${counts.menus || 0} menu(s).`;
-    }
+    if(status) status.textContent = "";
     return pack;
   }
   function closeShareComposer(){
@@ -566,7 +636,9 @@
     buildImportPreview,
     importPack,
     downloadCardPack,
-    openShareComposer
+    openShareComposer,
+    // v19.4.0 — pour la page Échanges du Studio : fonctions de ce module, sans règle nouvelle.
+    applyPack, downloadJSON, copyText, slug, typeLabel, readSender, writeSender
   };
 
   document.addEventListener("click", (event) => {
@@ -704,6 +776,12 @@
         return null;
       }
       const schema = String(parsed.value && parsed.value.meta && parsed.value.meta.schema || "");
+      if(schema === 'menu.v1'){
+        setImportLabel(0);
+        setStatus("Ce JSON menu.v1 ne contient pas toutes les dépendances nécessaires.");
+        setPreview('<div class="exchangeNotice exchangeNotice--warn">Dans la bibliothèque d’origine, ouvre la fiche du menu enregistré puis choisis « Exporter le paquet JSON ». Importe ensuite ce paquet exchange.v1.</div>');
+        return null;
+      }
       if(/^backup\./.test(schema)){
         setImportLabel(0);
         setStatus("Ce fichier est une sauvegarde complète (" + schema + "), pas un paquet de cartes.");
@@ -771,12 +849,40 @@
       setStatus("");
       setPreview("");
     });
-    importBtn?.addEventListener("click", () => {
+    let importBusy = false;
+    importBtn?.addEventListener("click", async () => {
+      if(importBusy) return;
       if(!currentPack){
         const preview = validateCurrent();
         if(!preview || !preview.ok) return;
       }
-      const result = importPack(currentPack, { mode:"add_copy" });
+      // v19.4.0 : la suite (refus si bibliothèque illisible, photos enregistrées avant toute écriture, import en copie)
+      // est dans applyPack, que la fenêtre d'import du Studio appelle aussi.
+      const pack = currentPack;
+      let photosStarted = false;
+      const result = await applyPack(pack, {
+        onPhotos(){
+          photosStarted = true;
+          importBusy = true;
+          if(importBtn) importBtn.disabled = true;
+          setStatus("Enregistrement des photos…");
+        },
+        stillCurrent:() => currentPack === pack
+      });
+      importBusy = false;
+      if(result.blocked){
+        setStatus(result.error);
+        // Message long : l'amener au milieu de la zone défilante, au-dessus du pied fixe de la fenêtre.
+        try{ byId("exchangeStatus").scrollIntoView({ block:"center" }); }catch(_){}
+        return;
+      }
+      if(result.photos){
+        setStatus(result.error);
+        if(importBtn) importBtn.disabled = false;
+        return;
+      }
+      if(result.changed){ setStatus(result.error); return; }
+      if(photosStarted && importBtn) importBtn.disabled = false;
       if(!result.ok){
         setStatus(result.error || "Import refusé.");
         return;

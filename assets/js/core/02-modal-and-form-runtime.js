@@ -80,11 +80,34 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
         try{ reportEl && reportEl.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(_){}
         return null;
       }
+      // v18.1.10 : les avertissements sur les catégories personnalisées viennent de validateAll.
       const report = NutriAppData.validateAll(parsed.value);
       renderReport(report, report && report.ok ? 'Sauvegarde valide' : 'Sauvegarde invalide');
       setStatus(report && report.ok ? 'Validation OK.' : 'Validation échouée.');
       if(applyBtn) applyBtn.disabled = !(report && report.ok);
       return { parsed: parsed.value, report };
+    }
+    // v18.1.8 (constat Y) : copie de la valeur brute illisible avant une restauration complète.
+    let rawCopySignature = '';
+    let applyBusy = false;      // v18.1.9 : un seul import à la fois pendant l'enregistrement des photos
+    function downloadRawLibraries(libs){
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      const names = [];
+      libs.forEach(lib => {
+        if(lib.raw == null) return;
+        // v18.1.12 (constat W) : autre nom de fichier pour une liste lisible qui contient des entrées non reconnues.
+        const name = `nutriapp-${lib.slug}-${lib.reason === 'rejected' ? 'entrees-non-reconnues' : 'illisible'}-${stamp}.txt`;
+        const url = URL.createObjectURL(new Blob([String(lib.raw)], { type:'text/plain' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url), 800);
+        names.push(name);
+      });
+      return names;
     }
     function downloadJsonFromBox(){
       const raw = (jsonBox?.value || '').trim();
@@ -245,11 +268,24 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
       setStatus('Export indisponible: NutriAppData.exportAll manquant.');
       return;
     }
+      // v18.1.8 (constat Y) : pas de sauvegarde tant qu'une bibliothèque est illisible.
+      const blockedExport = typeof NutriAppData.exportBlockedMessage === 'function' ? NutriAppData.exportBlockedMessage() : '';
+      if(blockedExport){
+        renderReport({ counts:{ingredients:0,recipes:0,menus:0}, errors:[blockedExport] }, 'Export refusé');
+        setStatus(blockedExport);
+        if(applyBtn) applyBtn.disabled = true;
+        return;
+      }
       try{
         const payload = NutriAppData.exportAll();
         if(jsonBox) jsonBox.value = JSON.stringify(payload, null, 2);
-        if(typeof NutriAppData.validateAll === 'function') renderReport(NutriAppData.validateAll(payload), 'Export généré');
-        setStatus('Export généré. Tu peux maintenant le télécharger ou le copier.');
+        // v18.1.12 (constat W) : les entrées non reconnues ne sont jamais dans le fichier ; le dire ici.
+        const exportNotice = typeof NutriAppData.exportNotice === 'function' ? NutriAppData.exportNotice() : '';
+        if(typeof NutriAppData.validateAll === 'function'){
+          const exportReport = NutriAppData.validateAll(payload);
+          renderReport(exportNotice ? Object.assign({}, exportReport, { warnings:[...(exportReport.warnings || []), exportNotice] }) : exportReport, 'Export généré');
+        }
+        setStatus('Export généré. Tu peux maintenant le télécharger ou le copier.' + (exportNotice ? ' ' + exportNotice : ''));
         if(applyBtn) applyBtn.disabled = true;
       }catch(err){
         setStatus('Erreur export.');
@@ -319,7 +355,8 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
       setStatus('Contenu modifié. Valide le JSON avant de l’appliquer.');
     });
 
-    byId('btnIngJsonApply')?.addEventListener('click', ()=>{
+    byId('btnIngJsonApply')?.addEventListener('click', async ()=>{
+      if(applyBusy) return;
       if(typeof NutriAppData !== 'object' || typeof NutriAppData.importAll !== 'function'){
         setStatus('Import indisponible: NutriAppData.importAll manquant.');
         return;
@@ -330,11 +367,62 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
         return;
       }
       const mode = byId('ingImportModeMerge')?.checked ? 'merge' : 'replace';
-      if(mode === 'replace'){
+      // v18.1.8 (constat Y). Restauration par-dessus une valeur illisible : 1er clic, la valeur brute
+      // est téléchargée et rien n'est écrit ; 2e clic, confirmation nommée puis remplacement.
+      // v18.1.12 (constat W) : même parcours pour une bibliothèque qui contient des entrées non reconnues.
+      const unreadable = mode !== 'replace' ? []
+        : (typeof NutriAppData.lockedLibraries === 'function' ? NutriAppData.lockedLibraries()
+          : (typeof NutriAppData.unreadableLibraries === 'function' ? NutriAppData.unreadableLibraries() : []));
+      let replaceUnreadable = false;
+      if(unreadable.length){
+        const names = unreadable.map(lib => lib.label).join(' et ');
+        const hasRejected = unreadable.some(lib => lib.reason === 'rejected');
+        const title = hasRejected
+          ? unreadable.map(lib => 'Bibliothèque ' + lib.label + (lib.reason === 'rejected'
+              ? ' : ' + (lib.rejected > 1 ? lib.rejected + ' entrées non reconnues' : '1 entrée non reconnue') : ' illisible')).join(' ; ')
+          : (unreadable.length > 1 ? 'Bibliothèques ' + names + ' illisibles' : 'Bibliothèque ' + names + ' illisible');
+        const signature = unreadable.map(lib => lib.key + '\u0000' + String(lib.raw)).join('\u0001');
+        if(rawCopySignature !== signature){
+          const files = downloadRawLibraries(unreadable);
+          rawCopySignature = signature;
+          const copyText = files.length
+            ? 'La valeur brute vient d’être téléchargée (' + files.join(', ') + '). Elle contient le texte et les références des photos, pas les photos.'
+            : 'La valeur brute ne peut pas être lue : aucune copie n’a pu être téléchargée.';
+          const text = 'Rien n’a été écrit. ' + title + ' dans ce navigateur. ' + copyText + ' Vérifie le fichier, puis clique de nouveau sur Appliquer pour remplacer.';
+          renderReport(Object.assign({}, validation.report, { warnings:[...(validation.report.warnings || []), text] }), 'Copie avant remplacement');
+          setStatus(text);
+          return;
+        }
+        const fate = hasRejected ? 'Les entrées non reconnues seront retirées ; il n’en restera que le fichier téléchargé.' : 'La valeur illisible sera écrasée ; il n’en restera que le fichier téléchargé.';
+        const ok = confirm(title + '.\n\nRemplacer ingrédients, recettes et menus par cette sauvegarde ? ' + fate + '\n\nOK = Remplacer\nAnnuler = Ne rien écrire');
+        if(!ok){ setStatus('Import annulé. Rien n’a été écrit.'); return; }
+        replaceUnreadable = true;
+      }else if(mode === 'replace'){
         const ok = confirm('Remplacer toute la bibliothèque locale par cette sauvegarde ?\n\nCette action écrase ingrédients, recettes et menus actuels.');
         if(!ok){ setStatus('Import annulé.'); return; }
       }
-      const res = NutriAppData.importAll(validation.parsed, {mode});
+      // v18.1.9 (constat D) : les photos de la sauvegarde sont enregistrées et confirmées avant toute
+      // écriture des bibliothèques. En cas d'échec, rien n'est écrit.
+      const imageStore = window.NutriImageStore;
+      if(imageStore && typeof imageStore.prepare === 'function'){
+        applyBusy = true;
+        if(applyBtn) applyBtn.disabled = true;
+        setStatus('Enregistrement des photos…');
+        try{
+          await imageStore.prepare(imageStore.collectImages(validation.parsed));
+        }catch(err){
+          console.error(err);
+          const text = 'Import non appliqué : les photos de cette sauvegarde n’ont pas pu être enregistrées dans ce navigateur. Rien n’a été écrit, la bibliothèque actuelle et ses photos sont conservées.';
+          renderReport(Object.assign({}, validation.report, { ok:false, errors:[text] }), 'Import refusé');
+          setStatus(text);
+          return;
+        }finally{
+          applyBusy = false;
+          if(applyBtn) applyBtn.disabled = false;
+        }
+      }
+      const res = NutriAppData.importAll(validation.parsed, {mode, replaceUnreadable});
+      if(res && res.ok) rawCopySignature = '';
       if(res && res.ok){
         const c = res.counts || {};
         const report = Object.assign({}, res.report || {}, { counts:c });

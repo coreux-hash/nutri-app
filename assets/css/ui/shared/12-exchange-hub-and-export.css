@@ -1,0 +1,154 @@
+/* NutriApp v18.1 — page Échanges : encarts cliquables (un encart = une action) + fenêtre « Exporter des cartes ».
+   Chargé après 09-responsive-cousin-fix.css et 11-archive-to-file.css. */
+
+#pageSystem .systemActionGrid{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  align-items:stretch;
+}
+#pageSystem .systemActionCell{
+  display:grid;
+  grid-template-rows:1fr auto;
+  gap:6px;
+  min-width:0;
+}
+#pageSystem .systemAction{
+  appearance:none;
+  display:grid;
+  grid-template-rows:auto auto 1fr auto;
+  gap:6px;
+  min-width:0;
+  min-height:150px;
+  margin:0;
+  padding:14px;
+  text-align:left;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  border-radius:20px;
+  border:1px solid rgba(31,42,36,.10);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 10px 22px rgba(31,42,36,.05);
+  transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease, background .15s ease;
+}
+#pageSystem .systemAction:hover{
+  border-color:rgba(30,78,51,.35);
+  background:#fff;
+  box-shadow:0 14px 28px rgba(31,42,36,.10);
+  transform:translateY(-1px);
+}
+#pageSystem .systemAction:focus-visible{
+  outline:3px solid rgba(243,194,71,.85);
+  outline-offset:2px;
+}
+#pageSystem .systemAction:active{ transform:translateY(0); }
+#pageSystem .systemActionNum{
+  width:max-content;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(243,194,71,.18);
+  color:var(--g900);
+  font-size:11px;
+  font-weight:950;
+}
+#pageSystem .systemAction b{
+  color:var(--ink900);
+  font-size:15px;
+  line-height:1.15;
+}
+#pageSystem .systemAction small{
+  color:var(--ink600);
+  font-size:12px;
+  line-height:1.35;
+}
+#pageSystem .systemActionGo{
+  justify-self:start;
+  margin-top:2px;
+  color:var(--g900);
+  font-size:12.5px;
+  font-weight:900;
+}
+#pageSystem #btnSystemImportFile{
+  background:rgba(232,240,233,.85);
+  border-color:rgba(30,78,51,.22);
+}
+#pageSystem #btnSystemImportFile:hover{ background:#fff; }
+#pageSystem .systemActionLink{
+  appearance:none;
+  justify-self:start;
+  margin:0;
+  padding:4px 6px;
+  border:0;
+  background:none;
+  color:var(--g900);
+  font:inherit;
+  font-size:12.5px;
+  font-weight:800;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+#pageSystem .systemActionLink:focus-visible{ outline:3px solid rgba(243,194,71,.85); outline-offset:2px; border-radius:8px; }
+
+@media (max-width:1100px){
+  #pageSystem .systemActionGrid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:520px){
+  #pageSystem .systemActionGrid{ grid-template-columns:1fr; }
+  #pageSystem .systemAction{ min-height:0; }
+}
+
+/* ---- Fenêtre « Exporter des cartes » (le reste de l'habillage vient de 11-archive-to-file.css) ---- */
+#exportOverlay .exportTabs{
+  display:flex;
+  gap:6px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(31,42,36,.06);
+  width:max-content;
+  max-width:100%;
+}
+#exportOverlay .exportTab{
+  appearance:none;
+  min-height:38px;
+  padding:0 16px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--ink700, #3d4a42);
+  font:inherit;
+  font-size:13.5px;
+  font-weight:850;
+  white-space:nowrap;
+  cursor:pointer;
+}
+#exportOverlay .exportTab.is-active{
+  background:#fff;
+  color:var(--g900);
+  box-shadow:0 4px 12px rgba(31,42,36,.10);
+}
+#exportOverlay .exportTab:focus-visible{ outline:3px solid rgba(243,194,71,.85); outline-offset:1px; }
+#exportOverlay .exportTitleField{
+  display:grid;
+  gap:4px;
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--ink700, #3d4a42);
+}
+#exportOverlay .exportTitleField input{
+  min-height:42px;
+  width:100%;
+  padding:0 14px;
+  border-radius:14px;
+  border:1px solid rgba(31,42,36,.14);
+  background:#fff;
+  font:inherit;
+  font-weight:600;
+}
+@media (max-width:520px){
+  #exportOverlay .exportTabs{ width:100%; }
+  #exportOverlay .exportTab{ flex:1 1 0; padding:0 8px; font-size:12.5px; }
+}

@@ -49,8 +49,15 @@
     return target;
   }
 
+  // v18.1.12 (constat W). Entrée non reconnue d'une bibliothèque stockée : tout ce qui n'est pas un objet
+  // (null, texte, nombre, booléen) et, seuil S2, les tableaux. Définition unique, reprise par la façade
+  // NutriStorage, le studio des menus et les lecteurs d'affichage. Une telle entrée n'est jamais normalisée.
+  function isRejectedEntry(raw){
+    return !raw || typeof raw !== 'object' || Array.isArray(raw);
+  }
+
   function normalizeIngredient(raw, opts){
-    if(!raw || typeof raw !== 'object') return null;
+    if(isRejectedEntry(raw)) return null;
     const options = opts || {};
     const macros = raw.macros && typeof raw.macros === 'object' ? raw.macros : {};
     const profile = text(pick(raw.profile, raw.ingProfile, raw.cmProfile, 'solid')).toLowerCase() === 'liquid' ? 'liquid' : 'solid';
@@ -120,7 +127,7 @@
   }
 
   function normalizeRecipe(raw, opts){
-    if(!raw || typeof raw !== 'object') return null;
+    if(isRejectedEntry(raw)) return null;
     const options = opts || {};
     const out = {
       id: text(pick(raw.id, raw.uuid, raw._id, options.fallbackId, '')),
@@ -159,7 +166,7 @@
   }
 
   function normalizeMenu(raw, opts){
-    if(!raw || typeof raw !== 'object') return null;
+    if(isRejectedEntry(raw)) return null;
     const options = opts || {};
     const nextId = typeof options.idFactory === 'function' ? options.idFactory : function(){ return ''; };
     const lines = [];
@@ -429,6 +436,7 @@
     CONTRACTS,
     asArray,
     nameKey,
+    isRejectedEntry,
     normalizeIngredient,
     normalizeRecipeRow,
     normalizeRecipe,

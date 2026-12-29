@@ -141,8 +141,15 @@
     : ((typeof ensureTesseractLoaded === 'function') ? ensureTesseractLoaded : null);
   window.ocrRecognizeFileToText = async function(file, onProgress){
     if(!file) return '';
+    if(navigator.onLine === false && !__ocrWorkerPatched){
+      onProgress?.('OCR indisponible hors ligne. Reconnecte-toi ou utilise la saisie manuelle.');
+      return null;
+    }
     const ok = oldEnsureTesseractLoaded ? await oldEnsureTesseractLoaded() : !!window.Tesseract;
-    if(!ok || !window.Tesseract || typeof window.Tesseract.createWorker !== 'function') return '';
+    if(!ok || !window.Tesseract || typeof window.Tesseract.createWorker !== 'function'){
+      onProgress?.('OCR indisponible. Vérifie ta connexion ou utilise la saisie manuelle.');
+      return null;
+    }
     if(!__ocrWorkerPatched){
       const T = window.Tesseract;
       try{
@@ -154,8 +161,8 @@
           if(typeof __ocrWorkerPatched.loadLanguage === 'function') await __ocrWorkerPatched.loadLanguage('fra');
           if(typeof __ocrWorkerPatched.initialize === 'function') await __ocrWorkerPatched.initialize('fra');
         }catch(initErr){
-          console.error(initErr);
-          return '';
+          onProgress?.('OCR indisponible. Impossible de charger le moteur ou la langue française. Utilise la saisie manuelle.');
+          return null;
         }
       }
     }
@@ -164,8 +171,8 @@
       const rec = await __ocrWorkerPatched.recognize(file);
       return safeString(rec && rec.data && rec.data.text || '');
     }catch(recErr){
-      console.error(recErr);
-      return '';
+      onProgress?.('OCR interrompu. Réessaie ou utilise la saisie manuelle.');
+      return null;
     }
   };
 
@@ -250,6 +257,8 @@
     return out;
   }
 
+  // v19.2.0 — même analyse d'étiquette pour la fenêtre du Studio.
+  window.parseIngredientOcrText = parseIngredientOcrText;
   function renderIngredientOcrPreview(parsed){
     const out = document.getElementById('ocrOut');
     if(!out) return;
@@ -381,10 +390,16 @@
       if(out){ out.style.display = 'block'; out.textContent = 'Choisis une image avant de scanner.'; }
       return;
     }
+    window.__lastIngredientOcrParsed = null;
     if(out){ out.style.display = 'block'; out.textContent = 'OCR en cours…'; }
     try{
       const txt = await window.ocrRecognizeFileToText(file, function(msg){ if(out){ out.style.display = 'block'; out.textContent = msg; } });
       const clean = (typeof normalizeOcrText === 'function') ? normalizeOcrText(txt) : safeString(txt).trim();
+      if(txt == null) return;
+      if(!clean){
+        if(out) out.textContent = 'Aucun texte détecté. Essaie une photo plus nette ou la saisie manuelle.';
+        return;
+      }
       const parsed = parseIngredientOcrText(clean);
       window.__lastIngredientOcrParsed = parsed;
       renderIngredientOcrPreview(parsed);
@@ -503,7 +518,7 @@
       const prep = await prepareImageSourceForOcr(file, { minInputW:32, minInputH:32, targetMinW:1400, maxSide:2400 });
       if(!prep || !prep.ok){
         if(onProgress) onProgress('Image trop petite ou illisible pour OCR. Utilise une photo plus nette et plus large.');
-        return '';
+        return null;
       }
       if(onProgress && prep.preprocessed){
         onProgress('OCR: image optimisée…');
@@ -515,8 +530,8 @@
       return '';
     }catch(err){
       console.error(err);
-      if(onProgress) onProgress('OCR échoué (prétraitement image).');
-      return '';
+      if(onProgress) onProgress('Image illisible. Utilise une autre image ou la saisie manuelle.');
+      return null;
     }
   };
 
@@ -532,6 +547,8 @@
       try{
         const txt = await window.ocrRecognizeFileToText(file, function(m){ _safeStatusSet(st, m); });
         const clean = (typeof normalizeOcrText === 'function') ? normalizeOcrText(txt) : String(txt||'').trim();
+        if(txt == null) return;
+        if(!clean){ _safeStatusSet(st, 'Aucun texte détecté. Essaie une photo plus nette ou la saisie manuelle.'); return; }
         if(textArea) textArea.value = clean;
         if(kind === 'ings'){
           const parsed = (typeof parseOcrIngredientsTextarea === 'function') ? parseOcrIngredientsTextarea() : [];
