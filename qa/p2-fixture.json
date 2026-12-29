@@ -1,0 +1,288 @@
+{
+  "meta": {
+    "app": "NutriApp",
+    "schema": "backup.v3",
+    "exportedAt": "2026-12-24T16:36:27.544Z",
+    "counts": {
+      "ingredients": 5,
+      "recipes": 2,
+      "menus": 4
+    },
+    "storageKeys": {
+      "ingredients": "nutriapp.ingredients.v2",
+      "recipes": "nutriapp.recipes.v2",
+      "menus": "nutriapp.meals.v2"
+    }
+  },
+  "ingredients": [
+    {
+      "id": "ing_my1s7fns8ewd",
+      "name": "Avoine QA",
+      "categoryId": "aides_techniques",
+      "categoryLabel": "Aides techniques (levure, gélifiants…)",
+      "profile": "solid",
+      "allowedUnits": [
+        "g"
+      ],
+      "defaultUnit": "g",
+      "conversions": {
+        "pieceWeightG": 0,
+        "mlWeightG": 0,
+        "tbspWeightG": 12,
+        "tspWeightG": 4
+      },
+      "kcal": 360,
+      "p": 12,
+      "carbs": 60,
+      "fat": 8,
+      "thumb": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAAsUlEQVR4AezYsRGAMBADwR/679l8LHVwfwwEViatI7438y593xx7LEwHV1hh2AJeaRho1VG4JoEFCsNAq47CNQksUBgGmnVG4ZoEFigMA606CtcksEBhGGjVUbgmgQUKw0CrjsI1CSxQGAZadY4Jjz8A6grQAq80TTT7KJyL0M4K00Szj8K5CO2sME00+yici9DOCtNEs88t4W1v4R0B/SqM5t1yCu8I6FdhNO+WOyf8AwAA///Jsn/AAAAABklEQVQDAJmOeAENYDCiAAAAAElFTkSuQmCC",
+      "note": "",
+      "createdAt": "2026-12-24T16:34:11.850Z",
+      "updatedAt": "2026-12-24T16:34:11.850Z"
+    },
+    {
+      "id": "i1",
+      "name": "Aliment 1",
+      "categoryId": "aides_techniques",
+      "categoryLabel": "Aides techniques (levure, gélifiants…)",
+      "profile": "solid",
+      "allowedUnits": [
+        "g"
+      ],
+      "defaultUnit": "g",
+      "conversions": {
+        "pieceWeightG": 0,
+        "mlWeightG": 0,
+        "tbspWeightG": 12,
+        "tspWeightG": 4
+      },
+      "kcal": 360,
+      "p": 12,
+      "carbs": 60,
+      "fat": 8,
+      "thumb": "",
+      "note": "",
+      "createdAt": "2026-12-24T16:34:11.850Z",
+      "updatedAt": "2026-12-24T16:34:11.850Z"
+    },
+    {
+      "id": "i2",
+      "name": "Aliment 2",
+      "categoryId": "aides_techniques",
+      "categoryLabel": "Aides techniques (levure, gélifiants…)",
+      "profile": "solid",
+      "allowedUnits": [
+        "g"
+      ],
+      "defaultUnit": "g",
+      "conversions": {
+        "pieceWeightG": 0,
+        "mlWeightG": 0,
+        "tbspWeightG": 12,
+        "tspWeightG": 4
+      },
+      "kcal": 360,
+      "p": 12,
+      "carbs": 60,
+      "fat": 8,
+      "thumb": "",
+      "note": "",
+      "createdAt": "2026-12-24T16:34:11.850Z",
+      "updatedAt": "2026-12-24T16:34:11.850Z"
+    },
+    {
+      "id": "i3",
+      "name": "Aliment 3",
+      "categoryId": "aides_techniques",
+      "categoryLabel": "Aides techniques (levure, gélifiants…)",
+      "profile": "solid",
+      "allowedUnits": [
+        "g"
+      ],
+      "defaultUnit": "g",
+      "conversions": {
+        "pieceWeightG": 0,
+        "mlWeightG": 0,
+        "tbspWeightG": 12,
+        "tspWeightG": 4
+      },
+      "kcal": 360,
+      "p": 12,
+      "carbs": 60,
+      "fat": 8,
+      "thumb": "",
+      "note": "",
+      "createdAt": "2026-12-24T16:34:11.850Z",
+      "updatedAt": "2026-12-24T16:34:11.850Z"
+    },
+    {
+      "id": "i4",
+      "name": "RecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongue",
+      "categoryId": "aides_techniques",
+      "categoryLabel": "Aides techniques (levure, gélifiants…)",
+      "profile": "solid",
+      "allowedUnits": [
+        "g"
+      ],
+      "defaultUnit": "g",
+      "conversions": {
+        "pieceWeightG": 0,
+        "mlWeightG": 0,
+        "tbspWeightG": 12,
+        "tspWeightG": 4
+      },
+      "kcal": 360,
+      "p": 12,
+      "carbs": 60,
+      "fat": 8,
+      "thumb": "",
+      "note": "",
+      "createdAt": "2026-12-24T16:34:11.850Z",
+      "updatedAt": "2026-12-24T16:34:11.850Z"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "r_71zko1owmy1s7oue",
+      "name": "Bol QA",
+      "categoryId": "petit_dej",
+      "tags": "",
+      "parts": 2,
+      "cookedWeight": 200,
+      "prepTime": "",
+      "prep": "",
+      "thumbDataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAAsklEQVR4AezYsRGAMBADwR/679l8LHVwfwwEViatI76Z9y59W3hOPRamcyusMGwBrzQMtOooXJPAAoVhoFVH4ZoEFigMA806o3BNAgsUhoFWHYVrEligMAy06ihck8AChWGgVUfhmgQWKAwDrTrHhMcfAHUFaIFXmiaafRTORWhnhWmi2UfhXIR2Vpgmmn0UzkVoZ4VpotnnlvC2t/COgH4VRvNuOYV3BPSrMJp3y50T/gEAAP//7LuxYQAAAAZJREFUAwAiBngBKDWzAQAAAABJRU5ErkJggg==",
+      "rows": [
+        {
+          "categoryId": "aides_techniques",
+          "ingredientId": "ing_my1s7fns8ewd",
+          "ingredientName": "Avoine QA",
+          "qty": 100,
+          "unit": "g",
+          "gramsResolved": 100,
+          "macrosResolved": {
+            "kcal": 360,
+            "p": 12,
+            "c": 60,
+            "f": 8
+          }
+        }
+      ],
+      "createdAt": "2026-12-24T16:34:23.749Z",
+      "updatedAt": "2026-12-24T16:34:23.749Z"
+    },
+    {
+      "id": "long",
+      "name": "RecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongue",
+      "categoryId": "petit_dej",
+      "tags": "",
+      "parts": 2,
+      "cookedWeight": 200,
+      "prepTime": "",
+      "prep": "",
+      "thumbDataUrl": "",
+      "rows": [
+        {
+          "categoryId": "aides_techniques",
+          "ingredientId": "ing_my1s7fns8ewd",
+          "ingredientName": "Avoine QA",
+          "qty": 100,
+          "unit": "g",
+          "gramsResolved": 100,
+          "macrosResolved": {
+            "kcal": 360,
+            "p": 12,
+            "c": 60,
+            "f": 8
+          }
+        }
+      ],
+      "createdAt": "2026-12-24T16:34:23.749Z",
+      "updatedAt": "2026-12-24T16:34:23.749Z"
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu_my1s7p843kqx",
+      "title": "Matin QA",
+      "name": "Matin QA",
+      "category": "",
+      "tags": "",
+      "objective": "",
+      "prep": "",
+      "lines": [
+        {
+          "id": "line_my1s7rbe4e0k",
+          "lane": "breakfast",
+          "kind": "recipe",
+          "sourceId": "r_71zko1owmy1s7oue",
+          "name": "Bol QA",
+          "meta": "Lié · Recette liée · petit_dej · 1 ligne(s) · 2 portion(s)",
+          "linked": true
+        }
+      ],
+      "origin": "saved",
+      "createdAt": "2026-12-24T16:34:24.244Z",
+      "updatedAt": "2026-12-24T16:34:27.396Z"
+    },
+    {
+      "id": "m0",
+      "title": "Brouillon QA",
+      "name": "Brouillon QA",
+      "category": "",
+      "tags": "",
+      "objective": "",
+      "prep": "",
+      "lines": [],
+      "origin": "saved",
+      "createdAt": "2026-12-24T16:34:24.244Z",
+      "updatedAt": "2026-12-24T16:34:27.396Z"
+    },
+    {
+      "id": "m1",
+      "title": "Orphelin QA",
+      "name": "Orphelin QA",
+      "category": "",
+      "tags": "",
+      "objective": "",
+      "prep": "",
+      "lines": [
+        {
+          "id": "line_my1s7rbe4e0k",
+          "lane": "breakfast",
+          "kind": "recipe",
+          "sourceId": "gone",
+          "name": "Absente",
+          "meta": "Lié · Recette liée · petit_dej · 1 ligne(s) · 2 portion(s)",
+          "linked": true
+        }
+      ],
+      "origin": "saved",
+      "createdAt": "2026-12-24T16:34:24.244Z",
+      "updatedAt": "2026-12-24T16:34:27.396Z"
+    },
+    {
+      "id": "m2",
+      "title": "RecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongue",
+      "name": "RecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongueRecetteFamilialeExtraLongue",
+      "category": "",
+      "tags": "",
+      "objective": "",
+      "prep": "",
+      "lines": [
+        {
+          "id": "line_my1s7rbe4e0k",
+          "lane": "breakfast",
+          "kind": "recipe",
+          "sourceId": "r_71zko1owmy1s7oue",
+          "name": "Bol QA",
+          "meta": "Lié · Recette liée · petit_dej · 1 ligne(s) · 2 portion(s)",
+          "linked": true
+        }
+      ],
+      "origin": "saved",
+      "createdAt": "2026-12-24T16:34:24.244Z",
+      "updatedAt": "2026-12-24T16:34:27.396Z"
+    }
+  ]
+}

@@ -31,14 +31,22 @@
 <link href="assets/css/ui/shared/07-card-requalified.css" rel="stylesheet"/>
 <!-- Variante Top Trumps active. Remplacer 03 par 01 ou 02 pour tester une autre direction. -->
 <link href="assets/css/ui/shared/08-card-skin-04-fenetre-index.css" rel="stylesheet"/>
-<link href="assets/css/ui/shared/09-responsive-cousin-fix.css" rel="stylesheet"/>
+<link href="assets/css/ui/shared/09-responsive-cousin-fix.css?v=18.1.4" rel="stylesheet"/>
 <link href="assets/css/ui/ingredients/05-ingredient-detail-polish.css" rel="stylesheet"/>
 <link href="assets/css/ui/recipes/06-recipe-mobile-polish.css" rel="stylesheet"/>
-<link href="assets/css/ui/shared/10-exchange-import-flow.css" rel="stylesheet"/>
+<link href="assets/css/ui/shared/10-exchange-import-flow.css?v=18.1.2" rel="stylesheet"/>
 <link href="assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css" rel="stylesheet"/>
-<link href="assets/css/ui/shared/11-archive-to-file.css" rel="stylesheet"/>
+<link href="assets/css/ui/shared/11-archive-to-file.css?v=18.1.2" rel="stylesheet"/>
+<link href="assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2" rel="stylesheet"/>
+<link href="assets/css/studio/document.css?v=19.4.0" rel="stylesheet"/>
+<link href="assets/css/studio/maquette-v1.8.css?v=19.0.0" rel="preload" as="style"/>
+<link href="assets/css/studio/amendements-maquette.css?v=19.4.8" rel="preload" as="style"/>
+<link href="assets/css/studio/ajouts.css?v=19.6.1" rel="preload" as="style"/>
+<link href="assets/fonts/manrope-400.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
+<link href="assets/fonts/manrope-700.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
 </head>
 <body>
+<nutri-studio id="studioHost"></nutri-studio>
 <div class="app app--nutri">
 <div class="top">
 <div class="topSticky">
@@ -85,10 +93,6 @@
 <a aria-disabled="true" class="navLink--pending" data-nav-key="help" data-nav-placeholder="help" href="#help" title="L’aide sera cadrée dans une passe dédiée."><span class="dot">?</span> <span data-nav-label="">Aide</span></a>
 </div>
 </nav>
-<div class="drawerFoot">
-<span class="pill"><span class="battery"><span class="fill"></span></span> 13 jours</span>
-<span class="muted">85%</span>
-</div>
 </aside><main class="appMain" id="appMain"><div class="pageStack"><section aria-label="Bibliothèque ingrédients" class="page pagePanel active pageSpace pageSpace--ingredients" id="pageIngredients">
 <div class="pageHead">
 <div class="pageHeadTitleBlock">
@@ -507,34 +511,40 @@
 <div class="systemBackupTop">
 <div class="systemBackupCopy">
 <div class="systemEyebrow">Échanges NutriApp</div>
-<h3 id="systemBackupTitle">Sauvegarder, recevoir et partager les cartes</h3>
-<p>Centralise les imports, les paquets reçus et la sauvegarde complète. Le partage d’une carte se lance depuis sa fiche afin d’embarquer automatiquement ses dépendances utiles.</p>
+<h3 id="systemBackupTitle">Exporter, importer et sauvegarder les cartes</h3>
+<p>Choisis une action : chaque encart ouvre l’espace correspondant.</p>
 </div>
-<div class="systemBackupBadge">exchange.v1 · backup.v3</div>
+
 </div>
-<div class="systemBackupGrid" aria-label="Parcours échanges">
-<div class="systemBackupStep">
-<span>01</span>
-<b>Partager depuis une fiche</b>
-<small>Ouvre une carte ingrédient, recette ou menu, puis utilise “Partager la carte”.</small>
-</div>
-<div class="systemBackupStep">
-<span>02</span>
-<b>Importer un fichier</b>
-<small>Paquet de cartes (exchange.v1) ou sauvegarde complète (backup.v3) : NutriApp reconnaît le format et ouvre la bonne fenêtre.</small>
-</div>
-<div class="systemBackupStep">
-<span>03</span>
-<b>Sauvegarde technique</b>
-<small>Exporte ou restaure tout le stockage local (JSON complet backup.v3).</small>
-</div>
-</div>
-<div class="systemBackupActions">
+<div class="systemActionGrid" aria-label="Actions d’échange">
+<button class="systemAction" id="btnOpenExport" type="button">
+<span class="systemActionNum">01</span>
+<b>Exporter des cartes</b>
+<small>Coche des ingrédients ou des recettes et télécharge-les dans un paquet. Une recette emporte ses ingrédients. Pour une seule carte : « Partager la carte » depuis sa fiche.</small>
+<span class="systemActionGo" aria-hidden="true">Ouvrir →</span>
+</button>
+<div class="systemActionCell">
 <input accept=".json,application/json" class="hidden" id="systemImportFileInput" type="file"/>
-<button class="btn btnPrimary" id="btnSystemImportFile" type="button">Importer un fichier</button>
-<button class="btn ghost" id="btnOpenExchangeImport" type="button">Coller un paquet</button>
-<button class="btn ghost" id="btnOpenBackup" type="button">Sauvegarde technique</button>
-<button class="btn ghost" id="btnOpenArchive" type="button">Archiver des ingrédients</button>
+<button class="systemAction" id="btnSystemImportFile" type="button">
+<span class="systemActionNum">02</span>
+<b>Importer un fichier</b>
+<small>Paquet de cartes ou sauvegarde complète : NutriApp reconnaît le fichier et ouvre la bonne fenêtre. Rien n’est écrasé sans confirmation.</small>
+<span class="systemActionGo" aria-hidden="true">Choisir un fichier →</span>
+</button>
+<button class="systemActionLink" id="btnOpenExchangeImport" type="button">ou coller un paquet reçu en texte</button>
+</div>
+<button class="systemAction" id="btnOpenBackup" type="button">
+<span class="systemActionNum">03</span>
+<b>Sauvegarde complète</b>
+<small>Télécharge ou restaure toute la bibliothèque (ingrédients, recettes, menus) en un seul fichier.</small>
+<span class="systemActionGo" aria-hidden="true">Ouvrir →</span>
+</button>
+<button class="systemAction" id="btnOpenArchive" type="button">
+<span class="systemActionNum">04</span>
+<b>Archiver des ingrédients</b>
+<small>Sors des ingrédients peu utilisés dans un fichier, puis retire-les de l’app pour gagner de la place.</small>
+<span class="systemActionGo" aria-hidden="true">Ouvrir →</span>
+</button>
 </div>
 <p class="systemImportStatus" id="systemImportStatus" aria-live="polite"></p>
 </section>
@@ -941,7 +951,7 @@
 </div>
 </div>
 <div class="cmEditorBox ingredientScanEditorBox">
-<div class="out ingredientScanPreview" id="ocrOut" style="display:none"></div>
+<div class="out ingredientScanPreview" id="ocrOut" role="status" style="display:none"></div>
 </div>
 <div class="ingredientScanEditorActions">
 <button class="pillBtn gray" id="btnOcrClear" type="button">Vider</button>
@@ -1189,6 +1199,7 @@
 <button class="pillBtn" id="btnRecipeOcrIngs" type="button">Scanner ingrédients</button>
 <button class="pillBtn gray" id="btnRecipeOcrPrep" type="button">Scanner préparation</button>
 </div>
+<div class="muted tiny recipeScanStatus" id="recipeOcrStatus" role="status"></div>
 <div class="cmSceneMicroNote">Tu peux corriger le texte OCR avant de l’ajouter aux lignes ou de remplacer la préparation.</div>
 </section>
 <section class="cmAssistCard cmAssistCard--scanResult recipeAssistCard recipeAssistCard--scanResult">
@@ -1228,7 +1239,6 @@
 </div>
 </section>
 </div>
-<div class="muted tiny recipeScanStatus" id="recipeOcrStatus"></div>
 <div class="cmSceneNav cmSceneNav--2col cmSceneNav--inCard">
 <button class="cmStepAction cmStepAction--ghost" data-manual-target="identity" data-mode-nav="manual" type="button">← Fiche manuelle</button>
 <button class="cmStepAction" data-manual-target="lines" data-mode-nav="manual" type="button">Ouvrir les lignes →</button>
@@ -1306,8 +1316,8 @@ miel: 10 g" rows="6"></textarea>
 </div>
 <div class="createBody backupBody">
 <div class="createHint backupLead">
-<b>Sauvegarde complète NutriApp.</b>
-<span>Exporte ou réimporte les ingrédients, recettes et menus dans un JSON local. Cette base technique servira ensuite au partage plus convivial des cartes.</span>
+<b>Sauvegarde de la bibliothèque NutriApp.</b>
+<span>Exporte ou réimporte les ingrédients, recettes et menus dans un JSON local. Les catégories personnalisées des recettes sont exportées avec leur nom et leur couleur. Une sauvegarde antérieure à la v18.1.10 ne contient que leur identifiant ; un paquet de cartes aussi.</span>
 </div>
 <div class="bigTitle backupSectionTitle">Exporter</div>
 <div class="dashed backupSection backupSection--export">
@@ -1373,7 +1383,7 @@ miel: 10 g" rows="6"></textarea>
 <div class="createBody exchangeBody">
 <div class="createHint exchangeLead">
 <b>Paquet de cartes NutriApp.</b>
-<span>La carte principale et ses dépendances utiles sont préparées dans un fichier <b>exchange.v1</b>, prêt à envoyer.</span>
+<span>Le fichier <b>exchange.v1</b> contient la carte et ses dépendances disponibles.</span>
 </div>
 <section class="exchangeSection exchangeShareComposer">
 <div class="exchangePackStage" id="exchangeSharePreview" aria-live="polite"></div>
@@ -1464,7 +1474,39 @@ miel: 10 g" rows="6"></textarea>
 </div>
 </div>
 </div>
-</div><div id="printOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;padding:10px;">
+</div><div aria-hidden="true" class="createOverlay hidden" id="exportOverlay">
+<div aria-label="Exporter des cartes" aria-modal="true" class="createModal exchangeModal archiveModal exportModal" id="exportModal" role="dialog">
+<div class="createTop exchangeTop">
+<button class="modalIconBtn" id="btnExportBack" title="Retour" type="button">←</button>
+<h3 class="ctitle exchangeTitle">Exporter des cartes</h3>
+<button class="modalIconBtn" id="btnExportClose" title="Fermer" type="button">✕</button>
+</div>
+<div class="createBody exchangeBody archiveBody exportBody">
+<div class="createHint exchangeLead">
+<b>Un paquet à garder, envoyer ou importer ailleurs.</b>
+<span>Coche des ingrédients et/ou des recettes. Chaque recette emporte automatiquement les ingrédients qu’elle utilise. Rien n’est retiré de l’app. Pour l’importer : Échanges → « Importer un fichier ».</span>
+</div>
+<div class="exportTabs" role="tablist" aria-label="Type de cartes">
+<button class="exportTab is-active" id="btnExportTabIngredients" data-export-tab="ingredients" role="tab" aria-selected="true" type="button">Ingrédients</button>
+<button class="exportTab" id="btnExportTabRecipes" data-export-tab="recipes" role="tab" aria-selected="false" type="button">Recettes</button>
+</div>
+<div class="archiveFilters">
+<input id="exportSearch" type="search" placeholder="Rechercher" autocomplete="off"/>
+<select id="exportCategory" aria-label="Catégorie"></select>
+<button class="pillBtn gray" id="btnExportSelectVisible" type="button">Tout cocher (liste affichée)</button>
+</div>
+<div class="archiveList" id="exportList" role="list"></div>
+<div class="archiveFooter">
+<label class="exportTitleField"><span>Nom du paquet (facultatif)</span><input id="exportTitle" type="text" maxlength="80" placeholder="ex. Recettes de la semaine" autocomplete="off"/></label>
+<div class="archiveSummary" id="exportSummary" aria-live="polite"></div>
+<div class="archiveActions">
+<button class="pillBtn gray" id="btnExportClear" type="button" disabled="">Tout décocher</button>
+<button class="pillBtn green" id="btnExportDownload" type="button" disabled="">Télécharger le paquet</button>
+</div>
+</div>
+</div>
+</div>
+</div><div id="printOverlay" role="dialog" aria-modal="true" aria-labelledby="printOverlayTitle" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;padding:10px;">
 <div style="height:100%;max-width:1100px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.35);display:flex;flex-direction:column;">
 <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #e6e6e6;background:#fafafa;">
 <div style="flex:1;min-width:0">
@@ -1474,7 +1516,7 @@ miel: 10 g" rows="6"></textarea>
 <button class="btn" id="btnPrintOverlayPrint" type="button">Imprimer / PDF</button>
 <button class="btn" id="btnPrintOverlayClose" type="button">Fermer</button>
 </div>
-<iframe id="printOverlayFrame" style="flex:1;width:100%;border:0;background:#fff" title="Aperçu impression"></iframe>
+<iframe id="printOverlayFrame" tabindex="-1" style="flex:1;width:100%;border:0;background:#fff" title="Aperçu impression"></iframe>
 </div>
 </div></div><div class="hidden" id="recipeConvertOverlay" aria-hidden="true">
 <div class="recipeConvertModal" role="dialog" aria-modal="true" aria-labelledby="recipeConvertTitle">
@@ -1515,36 +1557,45 @@ miel: 10 g" rows="6"></textarea>
 <button class="pillBtn green" id="btnRecipeConvertConfirm" type="button">Créer l’ingrédient</button>
 </div>
 </div>
-</div><script src="assets/js/core/00-image-store.js"></script>
+</div><script src="assets/js/core/00-image-store.js?v=18.1.9"></script>
 <script type="text/x-nutriapp" src="assets/js/core/00-app-shell.js"></script>
 <script type="text/x-nutriapp" src="assets/js/core/01-dom-refs-and-storage.js"></script>
-<script type="text/x-nutriapp" src="assets/js/core/04-data-contracts-and-state.js"></script>
-<script type="text/x-nutriapp" src="assets/js/core/05-navigation-and-overlays.js"></script>
+<script type="text/x-nutriapp" src="assets/js/core/04-data-contracts-and-state.js?v=18.1.12"></script>
+<script type="text/x-nutriapp" src="assets/js/core/05-navigation-and-overlays.js?v=18.1.4"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/app/01-filters-shell.js"></script>
-<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js"></script>
+<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js?v=18.1.12"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/01-create-modal-and-categories.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/ingredients/02-cards-filters-manual.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/ingredients/03-storage-and-backup.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/ingredients/04-page-interactions-detail-thumb.js"></script>
+<script type="text/x-nutriapp" src="assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/features/ingredients/04-page-interactions-detail-thumb.js?v=19.0.0"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/02-quick-import.js"></script>
 <script type="text/x-nutriapp" src="assets/js/core/03-file-button-bridge.js"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/recipes/01-create-modal-shell.js"></script>
-<script type="text/x-nutriapp" src="assets/js/ui/recipes/03-library-bridge.js"></script>
-<script type="text/x-nutriapp" src="assets/js/domain/01-recipe-domains.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/01-recipe-import-ocr.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/03-store-runtime.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/04-filter-list-view.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/05-scenario-actions-runtime.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/06-print-init.js"></script>
-<script type="text/x-nutriapp" src="assets/js/ui/app/02-filters-modal-tabs.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/04-recipe-editor-runtime.js"></script>
+<script type="text/x-nutriapp" src="assets/js/ui/recipes/03-library-bridge.js?v=19.2.1"></script>
+<script type="text/x-nutriapp" src="assets/js/domain/01-recipe-domains.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/01-recipe-import-ocr.js?v=19.2.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/03-store-runtime.js?v=18.1.12"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/04-filter-list-view.js?v=19.1.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/05-scenario-actions-runtime.js?v=19.2.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/06-print-init.js?v=18.1.4"></script>
+<script type="text/x-nutriapp" src="assets/js/ui/app/02-filters-modal-tabs.js?v=18.1.4"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/04-recipe-editor-runtime.js?v=19.2.0"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/recipes/02-safe-ui-modules.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/recipes/02-recipe-editor-init.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/shared/01-ocr-shared-patch.js"></script>
+<script type="text/x-nutriapp" src="assets/js/features/recipes/02-recipe-editor-init.js?v=18.1.7"></script>
+<script type="text/x-nutriapp" src="assets/js/features/shared/01-ocr-shared-patch.js?v=19.2.0"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/shared/01-unified-info-dots.js"></script>
 <script type="text/x-nutriapp" src="assets/js/core/99-layer-registry.js"></script>
-<script type="text/x-nutriapp" src="assets/js/ui/menus/02-menus-studio.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/shared/02-card-exchange.js"></script>
-<script type="text/x-nutriapp" src="assets/js/features/shared/03-archive-to-file.js"></script>
+<script type="text/x-nutriapp" src="assets/js/ui/menus/02-menus-studio.js?v=19.3.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/shared/02-card-exchange.js?v=19.4.0"></script>
+<script type="text/x-nutriapp" src="assets/js/features/shared/03-archive-to-file.js?v=18.1.2"></script>
+<script type="text/x-nutriapp" src="assets/js/features/shared/04-export-selection.js?v=18.1.2"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/02-adaptation.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/01-rendu.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/03-coque.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/04-page-ingredients.js?v=19.5.0"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/05-page-recettes.js?v=19.5.0"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/06-fenetres-creation.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/07-page-menus.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/08-page-echanges.js?v=19.4.2"></script>
 </div></body>
 </html>

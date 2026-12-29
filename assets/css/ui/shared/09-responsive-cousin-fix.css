@@ -796,7 +796,7 @@ body.recipeScenarioOpen{
     width:100% !important;
     max-height:38px !important;
     margin:0 !important;
-    padding:0 22px 0 0 !important;
+    padding:0 32px 0 0 !important;
     overflow:hidden !important;
     -webkit-box-orient:vertical !important;
     -webkit-line-clamp:2 !important;
@@ -971,20 +971,19 @@ body.recipeScenarioOpen{
     white-space:nowrap !important;
   }
 
-  /* Bouton 18×18 : même emprise visuelle que les commandes de la top-rail
-     ingrédient compacte, avec une réserve de 22px dans le titre. */
+  /* Réserver la largeur du bouton dans le titre. */
   #pageRecipes #recipeList > .recipeCard.libCardShell > .libCardTop .recipeActions{
     top:0 !important;
     right:0 !important;
-    width:18px !important;
-    height:18px !important;
+    width:30px !important;
+    height:30px !important;
   }
 
   #pageRecipes #recipeList > .recipeCard.libCardShell > .libCardTop .recipeActions .kebabBtn{
-    width:18px !important;
-    min-width:18px !important;
-    height:18px !important;
-    min-height:18px !important;
+    width:30px !important;
+    min-width:30px !important;
+    height:30px !important;
+    min-height:30px !important;
     padding:0 !important;
     border:0 !important;
     background:transparent !important;
@@ -2511,4 +2510,15 @@ body.recipeScenarioOpen{
   height:0 !important;
   padding:0 !important;
   border:0 !important;
+}
+
+/* Cartes compactes */
+@media (max-width: 768px) {
+  body #pageIngredients #ingGrid .card button.kebabBtn, body #pageIngredients #ingGrid .card button.infoDot {
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
+  body #pageRecipes #recipeList > .recipeCard.libCardShell .metaTop.recipeUsageRow > button.portionsPill { min-height: 28px !important; }
+  body #ingGrid .card .badge .badgeText { font-size: 10px !important; }
+  #recipeDetailOverlay .exchangeDetailActions { flex-wrap: wrap; }
 }

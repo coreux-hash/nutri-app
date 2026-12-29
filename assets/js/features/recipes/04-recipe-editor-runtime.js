@@ -40,6 +40,11 @@
       : ((typeof window.setRecipes === "function") ? window.setRecipes(Array.isArray(arr) ? arr : []) : false);
   }
 
+  // v18.1.7 (constat B). #cmRecipeStatus n'est visible qu'à l'étape Préparation :
+  // le refus est aussi affiché en tête de fenêtre.
+  const notice = ()=>window.NutriStorageNotice;
+  const writeRefusedMessage = ()=>notice().message("Recettes");
+
   // --- Normalization ---
   function uid(prefix){
     return (prefix||"r_") + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
@@ -242,6 +247,22 @@
     }catch(_e){}
     return Array.isArray(window.ING_CATEGORY_ITEMS) ? window.ING_CATEGORY_ITEMS : [];
   };
+  // Constat Z (v18.1.13) : une recette dont la catégorie n'existe pas sur cet appareil garde son identifiant.
+  // L'éditeur ajoute une option temporaire, retirée dès que l'éditeur est vidé ou qu'une autre recette est ouverte.
+  const UNAVAILABLE_CATEGORY_ATTR = "data-category-unavailable";
+  const UNAVAILABLE_CATEGORY_LABEL = "Catégorie indisponible";
+  function dropUnavailableCategoryOption(sel){
+    if(!sel) return;
+    const stale = [...(sel.options || [])].filter(o=>o.getAttribute(UNAVAILABLE_CATEGORY_ATTR) !== null);
+    if(!stale.length) return;
+    const wasSelected = stale.some(o=>o.value === sel.value);
+    stale.forEach(o=>o.remove());
+    if(wasSelected) sel.value = "autre";
+  }
+  function studioEditor(){
+    const e = window.NutriRecipes && window.NutriRecipes.editor;
+    return e && e.active && typeof e.open === 'function' ? e : null;
+  }
   const RecipeEditor = {
     get editId(){ return ($("recipeCreateOverlay")?.dataset?.editId || "") },
     set editId(v){
@@ -255,6 +276,8 @@
         const el = $(id); if(el) el.value = "";
       });
       this.editId = "";
+      dropUnavailableCategoryOption($("recipeCategory"));
+      notice()?.clear(recipeModalRoot());
       this.recalc();
       this.setStatus("Prêt.", "muted");
     },
@@ -265,16 +288,20 @@
       el.textContent = msg || "";
       el.style.color = (tone==="ok") ? "var(--g900)" : (tone==="warn") ? "#7a4b12" : (tone==="err") ? "#7b1f19" : "var(--ink500)";
     },
-    collect(){
+    /* v19.2.0 — construction d'une recette à partir de champs et de lignes brutes, séparée de la lecture du formulaire.
+       fields : { name, categoryId, tags, parts, cookedWeight, prepTime, prep } ;
+       baseRows : [{ categoryId, ingredientId, ingredientName, qty, unit, sourceIngredientId? }]. Règle inchangée. */
+    build(fields, baseRows){
+      const f = fields || {};
       const r = {
         id: this.editId || "",
-        name: $("recipeName")?.value || "",
-        categoryId: $("recipeCategory")?.value || "autre",
-        tags: $("recipeTags")?.value || "",
-        parts: $("recipePortions")?.value || 0,
-        cookedWeight: $("poidsCuit")?.value || 0,
-        prepTime: $("recipePrepTime")?.value || "",
-        prep: $("cmRecipePrep")?.value || "",
+        name: f.name || "",
+        categoryId: f.categoryId || "autre",
+        tags: f.tags || "",
+        parts: f.parts || 0,
+        cookedWeight: f.cookedWeight || 0,
+        prepTime: f.prepTime || "",
+        prep: f.prep || "",
       };
 
       // preserve existing thumb when editing
@@ -288,11 +315,37 @@
       if(!r.createdAt) r.createdAt = now;
       r.updatedAt = now;
 
+      const ings = getIngredients();
+      r.rows = (Array.isArray(baseRows) ? baseRows : []).map(baseRow=>{
+        const source = baseRow.sourceIngredientId;
+        const row = { categoryId: baseRow.categoryId, ingredientId: baseRow.ingredientId, ingredientName: baseRow.ingredientName, qty: baseRow.qty, unit: baseRow.unit };
+        const resolved = resolveRecipeRow(row, ings);
+        const persistedCategoryId = String(resolved.ing?.categoryId || row.categoryId || "");
+        return {
+          ...row,
+          categoryId: persistedCategoryId,
+          gramsResolved: resolved.gramsResolved,
+          macrosResolved: { ...resolved.macrosResolved },
+          ...(source ? {sourceIngredientId:source} : {})
+        };
+      });
+
+      return normRecipe(r);
+    },
+    collect(){
+      const fields = {
+        name: $("recipeName")?.value || "",
+        categoryId: $("recipeCategory")?.value || "autre",
+        tags: $("recipeTags")?.value || "",
+        parts: $("recipePortions")?.value || 0,
+        cookedWeight: $("poidsCuit")?.value || 0,
+        prepTime: $("recipePrepTime")?.value || "",
+        prep: $("cmRecipePrep")?.value || "",
+      };
       const body = $("cmRecipeBody");
       const rows = [];
       if(body){
         const cards = [...body.querySelectorAll(".rRow")];
-        const ings = getIngredients();
         cards.forEach(card=>{
           const qty = toNum(card.querySelector(".rQty")?.value);
           const categoryId = String(card.querySelector(".rCat")?.value || "");
@@ -312,21 +365,10 @@
           const unit = String(card.querySelector(".rUnit")?.value || "g");
           if(!ingredientName && !ingredientId && !qty) return;
 
-          const baseRow = { categoryId, ingredientId, ingredientName, qty, unit };
-          const resolved = resolveRecipeRow(baseRow, ings);
-          const persistedCategoryId = String(resolved.ing?.categoryId || categoryId || "");
-          rows.push({
-            ...baseRow,
-            categoryId: persistedCategoryId,
-            gramsResolved: resolved.gramsResolved,
-            macrosResolved: { ...resolved.macrosResolved },
-            ...(card.dataset.sourceIngredientId ? {sourceIngredientId:card.dataset.sourceIngredientId} : {})
-          });
+          rows.push({ categoryId, ingredientId, ingredientName, qty, unit, ...(card.dataset.sourceIngredientId ? {sourceIngredientId:card.dataset.sourceIngredientId} : {}) });
         });
       }
-      r.rows = rows;
-
-      return normRecipe(r);
+      return this.build(fields, rows);
     },
     setLineOpen(card, shouldOpen, options={}){
       if(!card) return;
@@ -777,6 +819,8 @@
       const recipes = getRecipes();
       const r = recipes.find(x=>String(x.id)===String(id)) || null;
       if(!r){ alert("Recette introuvable."); return; }
+      // v19.2.0 — la fenêtre de création est celle du Studio (assets/js/studio/06-fenetres-creation.js).
+      if(studioEditor()) return studioEditor().open(String(r.id));
 
       // open modal
       if(typeof window.openRecipeCreateModal === "function") window.openRecipeCreateModal();
@@ -784,6 +828,7 @@
 
       // set edit id
       this.editId = String(r.id);
+      notice()?.clear(recipeModalRoot());
 
       // fill fields
       if($("recipeName")) $("recipeName").value = r.name || "";
@@ -796,8 +841,15 @@
       const catSel = $("recipeCategory");
       if(catSel){
         const target = String(r.categoryId || "autre");
-        if([...catSel.options].some(o=>o.value===target)) catSel.value = target;
-        else catSel.value = "autre";
+        dropUnavailableCategoryOption(catSel);
+        if(![...catSel.options].some(o=>o.value===target)){
+          const opt = document.createElement("option");
+          opt.value = target;
+          opt.textContent = UNAVAILABLE_CATEGORY_LABEL + " (" + target + ")";
+          opt.setAttribute(UNAVAILABLE_CATEGORY_ATTR, "1");
+          catSel.appendChild(opt);
+        }
+        catSel.value = target;
         catSel.dispatchEvent(new Event("change", { bubbles:true }));
       }
 
@@ -819,8 +871,10 @@
       this.setStatus("Mode édition : modifie puis clique Enregistrer.", "muted");
     },
 
-    save(){
-      const r = this.collect();
+    /* v19.2.0 — draft : recette déjà construite par build() (fenêtre du Studio). Sa photo est celle de la fenêtre,
+       même vide : elle n'est pas reprise de la recette enregistrée. Sans draft : ancien formulaire, inchangé. */
+    save(draft){
+      const r = draft || this.collect();
       if(!r.name || r.name==="Recette"){
         // allow, but warn
         this.setStatus("Nom vide : la recette sera enregistrée comme “Recette”.", "warn");
@@ -846,21 +900,29 @@
         const idx = recipes.findIndex(x=>String(x.id)===String(this.editId));
         if(idx>=0){
           // preserve thumb if set previously
-          if(recipes[idx]?.thumbDataUrl && !r.thumbDataUrl) r.thumbDataUrl = recipes[idx].thumbDataUrl;
+          if(!draft && recipes[idx]?.thumbDataUrl && !r.thumbDataUrl) r.thumbDataUrl = recipes[idx].thumbDataUrl;
           recipes[idx] = r;
         }else{
           recipes.unshift(r);
         }
       }else{
         recipes.unshift(r);
-        this.editId = r.id;
       }
 
-      setRecipes(recipes);
+      if(!setRecipes(recipes)){
+        const msg = writeRefusedMessage();
+        this.setStatus(msg, "err");
+        if(draft) return { error: msg };
+        notice().show(recipeModalRoot(), msg);
+        return false;
+      }
+      this.editId = r.id;
+      notice()?.clear(recipeModalRoot());
 
       if(unresolvedCount > 0) this.setStatus(`⚠️ Recette enregistrée avec ${unresolvedCount} ligne(s) non résolue(s).`, "warn");
       else this.setStatus("✅ Recette enregistrée.", "ok");
 
+      if(draft) return true;
       try{
         if(typeof window.closeRecipeCreateModal === "function") window.closeRecipeCreateModal();
       }catch(_e){}
@@ -875,22 +937,39 @@
       copy.id = uid("r_");
       copy.name = (copy.name || "Recette") + " (copie)";
       recipes.unshift(normRecipe(copy));
-      setRecipes(recipes);
+      if(!setRecipes(recipes)){ alert(writeRefusedMessage()); return false; }
+      return true;
     },
 
     deleteById(id){
       const recipes = getRecipes();
       const r = recipes.find(x=>String(x.id)===String(id)) || null;
       if(!r){ alert("Recette introuvable."); return; }
-      const ok = confirm(`Supprimer la recette “${r.name || "Sans nom"}” ?`);
+      // v19.1.1 — la confirmation dit combien de menus utilisent la recette (maquette v1.8, removeCard).
+      const ok = confirm(`Supprimer la recette “${r.name || "Sans nom"}” ?` + menusUsingRecipeNote(id));
       if(!ok) return;
       const next = recipes.filter(x=>String(x.id)!==String(id));
-      setRecipes(next);
+      if(!setRecipes(next)){ alert(writeRefusedMessage()); return false; }
+      return true;
     }
   };
 
+  // Menus dont une ligne « recette » pointe vers cet identifiant. Même lecture que NutriArchive.computeUsage.
+  function menusUsingRecipeNote(id){
+    let count = 0;
+    try{
+      const raw = localStorage.getItem('nutriapp.meals.v2');
+      const menus = raw === null ? [] : JSON.parse(raw);
+      if(!Array.isArray(menus)) throw new Error('Bibliothèque illisible');
+      count = menus.filter(m => Array.isArray(m && m.lines) && m.lines.some(l => l && l.kind === 'recipe' && String(l.sourceId || '') === String(id))).length;
+    }catch(_){ return '\nMenus impossibles à vérifier.'; }
+    if(!count) return '';
+    return '\n' + count + ' menu' + (count > 1 ? 's' : '') + ' l’utilise' + (count > 1 ? 'nt' : '') + ' : la source y sera signalée absente.';
+  }
+
   const RecipeEditorModal = {
     create(){
+      if(studioEditor()) return studioEditor().open('');
       RecipeEditor.clear();
       const ov = $("recipeCreateOverlay");
       if(typeof window.openRecipeCreateModal === "function") return window.openRecipeCreateModal();

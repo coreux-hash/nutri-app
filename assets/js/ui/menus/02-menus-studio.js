@@ -75,14 +75,42 @@
   }
   function slug(v){ return String(v || '').trim().toLowerCase(); }
   function uid(prefix){ return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`; }
-  function readMenus(){
-    try{
-      const raw = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY) || '[]');
-      return Array.isArray(raw) ? raw.map(normalizeMenu).filter(Boolean) : [];
-    }catch(_){ return []; }
+  // v18.1.12 (constat W). Entrée non reconnue : non-objet ou tableau. Définition unique dans NutriAppState.
+  function isRejectedEntry(raw){
+    const contracts = window.NutriAppState;
+    if (contracts && typeof contracts.isRejectedEntry === 'function') return contracts.isRejectedEntry(raw);
+    return !raw || typeof raw !== 'object' || Array.isArray(raw);
   }
+  // v18.1.6 (constat C). Trois états de lecture : 'absent' (clé absente ou chaîne vide),
+  // 'ok' (tableau JSON), 'unreadable' (lecture refusée, JSON invalide ou valeur non-tableau).
+  // v18.1.12 (constat W) : 'rejected' compte les entrées non reconnues d'une liste lisible. Elles ne sont
+  // plus écartées en silence : la liste rendue contient les menus valides, et toute écriture est refusée.
+  function readMenusState(){
+    let stored;
+    try{ stored = localStorage.getItem(MENU_STORAGE_KEY); }catch(_){ return { state:'unreadable', list:[], rejected:0 }; }
+    if (stored == null || stored === '') return { state:'absent', list:[], rejected:0 };
+    try{
+      const raw = JSON.parse(stored);
+      if (!Array.isArray(raw)) return { state:'unreadable', list:[], rejected:0 };
+      const valid = raw.filter(entry => !isRejectedEntry(entry));
+      // normalizeMenu est appelée avec un seul argument : map lui passait l'index comme second.
+      return { state:'ok', list: valid.map(entry => normalizeMenu(entry)).filter(Boolean), rejected: raw.length - valid.length };
+    }catch(_){ return { state:'unreadable', list:[], rejected:0 }; }
+  }
+  function readMenus(){ return readMenusState().list; }
+  // Renvoie true seulement si l'écriture a eu lieu. Une valeur illisible n'est jamais écrasée, ni une liste
+  // qui contient une entrée non reconnue (v18.1.12) : l'enregistrement la retirerait.
   function writeMenus(list){
-    try{ localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : [])); }catch(_){ }
+    const stored = readMenusState();
+    if (stored.state === 'unreadable' || stored.rejected > 0) return false;
+    try{ localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : [])); return true; }catch(_){ return false; }
+  }
+  function menuWriteErrorMessage(){
+    const stored = readMenusState();
+    if (stored.state === 'unreadable') return 'Enregistrement refusé : les menus stockés dans ce navigateur sont illisibles. Rien n’a été écrit et la valeur d’origine est conservée.';
+    // Même texte que NutriStorageNotice.message('Menus') dans 03-storage-and-backup.js.
+    if (stored.rejected > 0) return 'Enregistrement refusé : la bibliothèque Menus contient ' + (stored.rejected > 1 ? stored.rejected + ' entrées non reconnues' : '1 entrée non reconnue') + '. Rien n’a été écrit et la valeur d’origine est conservée. Pour en sortir : Échanges, sauvegarde complète, Export, puis mode Remplacer avec ce fichier.';
+    return 'Enregistrement impossible : le navigateur a refusé l’écriture. Rien n’a été modifié dans la bibliothèque Menus.';
   }
   function recipeSource(){
     try{
@@ -178,9 +206,13 @@
       return stats;
     }
 
+    function completeRecipe(id){
+      const recipe = findRecipe(id);
+      return recipe && !window.NutriAppData.missingRecipeRows(recipe).length ? recipe : null;
+    }
     function menuHasMissingSource(menu){
       if(window.NutriAppState && typeof window.NutriAppState.menuHasMissingSource === 'function'){
-        return window.NutriAppState.menuHasMissingSource(menu, { findRecipe, findIngredient });
+        return window.NutriAppState.menuHasMissingSource(menu, { findRecipe:completeRecipe, findIngredient });
       }
       return (menu?.lines || []).some(line => {
         if (!line || line.kind === 'note' || !line.sourceId) return false;
@@ -190,7 +222,7 @@
 
     function menuStatus(menu, fallback){
       if(window.NutriAppState && typeof window.NutriAppState.getMenuStatus === 'function'){
-        return window.NutriAppState.getMenuStatus(menu, { findRecipe, findIngredient }, fallback);
+        return window.NutriAppState.getMenuStatus(menu, { findRecipe:completeRecipe, findIngredient }, fallback);
       }
       if (fallback === 'inspiration') return 'inspiration';
       const stats = menuStats(menu?.lines || []);
@@ -270,6 +302,9 @@
     if (line.kind === 'recipe') {
       const recipe = findRecipe(line.sourceId);
       if (!recipe) return { ...line, meta: 'Recette liée absente de la bibliothèque', linked: false };
+      if(window.NutriAppData.missingRecipeRows(recipe).length){
+        return { ...line, name:recipe.name || line.name, meta:'Recette liée · source ingrédient absente', linked:true };
+      }
       const meta = [recipe.categoryId || '', `${Array.isArray(recipe.rows) ? recipe.rows.length : 0} ligne(s)`, `${recipe.parts || 1} portion(s)`].filter(Boolean).join(' · ');
       return { ...line, name: recipe.name || line.name, meta: `Recette liée · ${meta}`, linked: true };
     }
@@ -434,7 +469,7 @@
       });
       const list = readMenus();
       list.unshift(menu);
-      writeMenus(list);
+      if (!writeMenus(list)) return null;
       renderSavedMenuCards();
       return menu;
     }
@@ -488,7 +523,7 @@
       const stats = menuStats(menu.lines);
       const labels = Array.from(new Set(menu.lines.map(line => laneMap[line.lane]).filter(Boolean)));
       const preview = menu.lines.slice(0,3).map(line => line.name);
-      const meta = [menu.category, menu.tags].filter(Boolean).join(' · ') || 'Brouillon enregistré';
+      const meta = [menu.category, menu.tags].filter(Boolean).join(' · ');
       const search = [menu.title, menu.category, menu.tags, menu.objective, ...menu.lines.map(line => line.name)].join(' ').toLowerCase();
       const status = menuStatus(menu);
       return `
@@ -500,7 +535,7 @@
       </div>
       <div class="menuLibraryTitleWrap">
         <h4>${escapeHtml(menu.title)}</h4>
-        <p>${escapeHtml(meta)}</p>
+        ${meta ? `<p>${escapeHtml(meta)}</p>` : ''}
     </div>
   </div>
   <div class="menuLibraryBody">
@@ -520,9 +555,17 @@
   </article>`;
     }
 
+    // v19.3.0 — la page Menus du Studio (assets/js/studio/07-page-menus.js) dessine les cartes quand elle est chargée.
+    function studioView(){
+      const view = window.NutriMenus && window.NutriMenus.view;
+      return view && view.active && typeof view.refresh === 'function' ? view : null;
+    }
+
     function renderSavedMenuCards(){
       if (!libraryGrid) return;
       libraryGrid.querySelectorAll('.menuLibraryCard[data-menu-kind="saved"]').forEach(node => node.remove());
+      const studio = studioView();
+      if (studio) { studio.refresh(); return; }
       const saved = readMenus().sort((a,b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     const draftAnchor = draftCard ? draftCard.nextSibling : null;
     let insertBefore = draftAnchor;
@@ -599,7 +642,8 @@
             <button class="btn btnGold" data-menu-detail-action="edit" type="button">${origin === 'inspiration' ? 'Utiliser dans le studio' : 'Modifier'}</button>
             <button class="btn ghost" data-menu-detail-action="duplicate" type="button">Dupliquer</button>
             ${canDelete ? `<button class="btn ghost" data-exchange-share="menu" data-exchange-id="${escapeHtml(normalized.id || '')}" type="button">Partager la carte</button>` : ''}
-            <button class="btn ghost" data-menu-detail-action="export" type="button">Exporter JSON</button>
+            ${canDelete ? '<button class="btn ghost" data-menu-detail-action="export" type="button">Exporter le paquet JSON</button>' : ''}
+            <button class="btn ghost" data-menu-detail-action="legacy" type="button">menu.v1 · non réimportable</button>
             ${canDelete ? '<button class="btn ghost" data-menu-detail-action="delete" type="button">Supprimer</button>' : ''}
           </div>
         </section>
@@ -702,15 +746,69 @@
       setTimeout(() => URL.revokeObjectURL(url), 800);
     }
 
-    function deleteMenuById(id){
+    // v19.3.0 — suppression sans écran, extraite de deleteMenuById pour le Studio (même règle).
+    // Renvoie true, false (menu introuvable) ou { error } si le stockage refuse l'écriture.
+    function removeMenu(id){
       if (!id) return false;
-      const list = readMenus();
+      const stored = readMenusState();
+      if (stored.state === 'unreadable' || stored.rejected > 0) return { error: menuWriteErrorMessage() };
+      const list = stored.list;
       const next = list.filter(menu => String(menu.id) !== String(id));
       if (next.length === list.length) return false;
-      writeMenus(next);
+      if (!writeMenus(next)) return { error: menuWriteErrorMessage() };
+      return true;
+    }
+
+    function deleteMenuById(id){
+      const result = removeMenu(id);
+      if (result && result.error) {
+        showDetailStorageError(result.error);
+        return false;
+      }
+      if (result !== true) return false;
       renderSavedMenuCards();
       closeMenuDetail();
       return true;
+    }
+
+    // Échec de suppression : la fiche reste ouverte et porte le message.
+    function showDetailStorageError(message){
+      if (!detailBody) return;
+      let node = detailBody.querySelector('.menuDetailStorageError');
+      if (!node) {
+        node = document.createElement('div');
+        node.className = 'createHint menuDetailStorageError';
+        node.setAttribute('role', 'alert');
+        node.style.color = '#b3261e';
+        node.style.fontWeight = '600';
+        node.style.marginTop = '10px';
+        const actions = detailBody.querySelector('.menuDetailActions');
+        if (actions && actions.parentNode) actions.parentNode.insertBefore(node, actions.nextSibling);
+        else detailBody.appendChild(node);
+      }
+      node.textContent = message;
+    }
+
+    // v19.3.0 — écriture d'un menu, extraite de saveDraft pour l'Atelier du Studio (même règle, mêmes refus).
+    // snap : { title, category, tags, objective, prep, lines } ; menuId : identifiant du menu modifié, ou '' pour un nouveau.
+    // Renvoie le menu enregistré, ou { error } si le stockage refuse l'écriture.
+    function persistMenu(snap, menuId){
+      const list = readMenus();
+      const existing = menuId ? list.find(item => String(item.id) === String(menuId)) : null;
+      const menu = normalizeMenu({
+        ...snap,
+        id: menuId || uid('menu'),
+        title: snap.title || 'Menu sans titre',
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        origin: 'saved',
+        ...(existing?.sourceId ? {sourceId:existing.sourceId} : {})
+      });
+      const idx = list.findIndex(m => String(m.id) === String(menu.id));
+      if (idx >= 0) list[idx] = { ...list[idx], ...menu, updatedAt: new Date().toISOString() };
+      else list.unshift(menu);
+      if (!writeMenus(list)) return { error: menuWriteErrorMessage() };
+      return menu;
     }
 
     function saveDraft(){
@@ -719,29 +817,22 @@
       if (editorStatus) editorStatus.textContent = 'Rien à enregistrer. Donne un nom ou ajoute au moins une ligne liée.';
       return;
     }
-    const list = readMenus();
-    const existing = currentMenuId ? list.find(item => String(item.id) === String(currentMenuId)) : null;
-    const menu = normalizeMenu({
-      ...snap,
-      id: currentMenuId || uid('menu'),
-      title: snap.title || 'Menu sans titre',
-      createdAt: existing?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      origin: 'saved',
-      ...(existing?.sourceId ? {sourceId:existing.sourceId} : {})
-    });
-    const idx = list.findIndex(m => String(m.id) === String(menu.id));
-    if (idx >= 0) list[idx] = { ...list[idx], ...menu, updatedAt: new Date().toISOString() };
-    else list.unshift(menu);
-    writeMenus(list);
+    const menu = persistMenu(snap, currentMenuId);
+    if (menu.error) {
+      if (editorStatus) editorStatus.textContent = menu.error + ' Ta saisie est conservée dans le studio.';
+      return false;
+    }
     currentMenuId = menu.id;
     renderSavedMenuCards();
     updateDraftCard();
     if (editorStatus) editorStatus.textContent = 'Menu enregistré dans la bibliothèque Menus avec ses liens réels ou ses notes libres.';
     setView('library');
+    return true;
   }
 
     function filterLibrary(){
+      const studio = studioView();
+      if (studio) return studio.refresh();
       const pageQuery = (searchInput?.value || '').trim().toLowerCase();
       const modalQuery = (menuFilterSearch?.value || '').trim().toLowerCase();
       const category = String(menuFilterCategory?.value || '').trim().toLowerCase();
@@ -785,7 +876,9 @@
       window.NutriAppState?.publishFilterState?.('menus', filterState);
       window.NutriAppState?.publishLibraryState?.('menus', libraryState);
       if(menuCount){
-        menuCount.textContent = String(libraryState.totalCount);
+        menuCount.textContent = libraryState.visibleCount === libraryState.totalCount
+      ? String(libraryState.totalCount)
+      : libraryState.visibleCount + ' / ' + libraryState.totalCount;
         menuCount.dataset.visibleCount = String(libraryState.visibleCount);
       }
       if(storageEmpty) storageEmpty.hidden = !libraryState.storageEmpty;
@@ -956,6 +1049,9 @@
     }
 
     if (e.target.closest('#btnMealReset')) {
+      const draft = getEditorSnapshot();
+      const occupied = draft.title || draft.category || draft.tags || draft.objective || draft.prep || draft.lines.length;
+      if (occupied && !confirm('Vider la composition ? Les modifications non enregistrées seront perdues.')) return;
       emptyEditor();
       return;
     }
@@ -997,8 +1093,8 @@
     }
   });
 
-    searchInput?.addEventListener('input', filterLibrary);
-    menuFilterSearch?.addEventListener('input', filterLibrary);
+    searchInput?.addEventListener('input', () => { if(menuFilterSearch) menuFilterSearch.value = searchInput.value; filterLibrary(); });
+    menuFilterSearch?.addEventListener('input', () => { if(searchInput) searchInput.value = menuFilterSearch.value; filterLibrary(); });
     menuFilterCategory?.addEventListener('change', filterLibrary);
     menuFilterStatus?.addEventListener('change', filterLibrary);
     menuFilterContent?.addEventListener('change', filterLibrary);
@@ -1073,6 +1169,10 @@
         return;
       }
       if (action === 'export') {
+        if(sourceMenu) window.NutriAppExchange.downloadCardPack('menu', id);
+        return;
+      }
+      if (action === 'legacy') {
         if (activeMenu) downloadMenuJson(activeMenu);
         return;
       }
@@ -1089,13 +1189,29 @@
       openEditorWithSeed(seed){ applySeedToEditor(seed); setView('editor'); },
       createAndOpenEditor(seed){
         const menu = createMenuShell(seed);
+        if (!menu) return null;
         loadMenuIntoEditor(menu, 'saved');
         setView('editor');
         return menu;
       },
+      writeErrorMessage: menuWriteErrorMessage,
       renderSavedMenuCards,
       filterLibrary,
-      exportMenu(menu){ return buildMenuExportPayload(menu, { bundle:true }); }
+      exportMenu(menu){ return buildMenuExportPayload(menu, { bundle:true }); },
+      // v19.3.0 — lecture et actions pour le Studio. Aucune règle nouvelle : ce sont les fonctions de ce module.
+      studio:{
+        lanes:Object.keys(laneMap), laneLabels:Object.assign({}, laneMap),
+        readState:readMenusState, read:readMenus, status:menuStatus, stats:menuStats,
+        findRecipe, findIngredient, completeRecipe, persistMenu, removeMenu, newLineId(){ return uid('line'); },
+        // Ligne telle que l'ancien éditeur l'affiche puis l'enregistre (serializeLines relit ce texte) : nom et méta rafraîchis depuis la bibliothèque.
+        describeLine(line){
+          const data = hydrateLineFromLibrary(normalizeLine(line, line && line.lane));
+          const meta = (data.linked ? 'Lié · ' : '') + (data.meta || (data.kind === 'note' ? 'Note libre' : 'Source liée'));
+          return { id:data.id, lane:data.lane, kind:data.kind, sourceId:data.sourceId || '', name:data.name, meta, linked:!!data.linked };
+        },
+        seeds(){ return Array.from(page.querySelectorAll('.menuLibraryCard[data-menu-kind="inspiration"]')).map(card => seedCardToMenu(card)); },
+        downloadLegacy:downloadMenuJson, writeErrorMessage:menuWriteErrorMessage
+      }
     });
 
     syncLane('breakfast');
@@ -1140,6 +1256,14 @@
       if(statusEl) statusEl.textContent = '';
     }
 
+    function showWriteError(){
+      const api = window.NutriMenus;
+      const message = api && typeof api.writeErrorMessage === 'function'
+        ? api.writeErrorMessage()
+        : 'Enregistrement impossible. Rien n’a été modifié dans la bibliothèque Menus.';
+      if(statusEl) statusEl.textContent = message + ' Ta saisie est conservée.';
+    }
+
     function ensureSeedTitle(seed){
       if(seed.title || seed.objective || seed.category || seed.tags) return true;
       if(statusEl) statusEl.textContent = 'Donne au moins un nom, une catégorie ou un objectif.';
@@ -1179,16 +1303,21 @@
     jumpBtn?.addEventListener('click', ()=>{
       const seed = readSeed();
       if(!ensureSeedTitle(seed)) return;
-      close();
-      if(window.NutriMenus && typeof window.NutriMenus.createAndOpenEditor === 'function') window.NutriMenus.createAndOpenEditor(seed);
-      else if(studioBtn && typeof studioBtn.click === 'function') studioBtn.click();
+      if(window.NutriMenus && typeof window.NutriMenus.createAndOpenEditor === 'function'){
+        // Échec d'écriture : fenêtre ouverte, formulaire intact, aucun changement de vue.
+        if(!window.NutriMenus.createAndOpenEditor(seed)){ showWriteError(); return; }
+        close();
+      } else {
+        close();
+        if(studioBtn && typeof studioBtn.click === 'function') studioBtn.click();
+      }
       resetForm();
     });
     saveDraftBtn?.addEventListener('click', ()=>{
       const seed = readSeed();
       if(!ensureSeedTitle(seed)) return;
       if(window.NutriMenus && typeof window.NutriMenus.createMenuShell === 'function'){
-        window.NutriMenus.createMenuShell(seed);
+        if(!window.NutriMenus.createMenuShell(seed)){ showWriteError(); return; }
         if(statusEl) statusEl.textContent = 'Brouillon enregistré dans la bibliothèque Menus.';
         setTimeout(()=>{ close(); resetForm(); }, 250);
       }

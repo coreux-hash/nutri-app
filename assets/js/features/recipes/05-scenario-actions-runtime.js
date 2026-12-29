@@ -270,6 +270,7 @@ function ensureRecipeConvertIngredientCategoryOptions(){
 function closeRecipeConvertModal(){
   const ov = byId('recipeConvertOverlay');
   if(!ov) return;
+  window.NutriStorageNotice?.clear(ov.querySelector('.recipeConvertModal') || ov);
   ov.classList.add('hidden');
   ov.setAttribute('aria-hidden', 'true');
   ov.removeAttribute('data-recipe-id');
@@ -302,6 +303,10 @@ function openRecipeConvertModal(recipeId){
   const recipe = (typeof getRuntimeRecipes === 'function' ? getRuntimeRecipes() : []).find(r=>String(r?.id)===String(recipeId));
   const ov = byId('recipeConvertOverlay');
   if(!recipe || !ov) return;
+  if(window.NutriAppData.missingRecipeRows(recipe).length){
+    openRecipeDetail(recipeId);
+    return;
+  }
   ov.classList.remove('hidden');
   ov.setAttribute('aria-hidden', 'false');
   ov.setAttribute('data-recipe-id', String(recipeId));
@@ -313,6 +318,37 @@ function openRecipeConvertModal(recipeId){
   if(byId('recipeConvertSubtitle')) byId('recipeConvertSubtitle').textContent = `Recette source : ${title}`;
   renderRecipeConvertPreview();
 }
+// Ingrédient tiré d'une recette : un seul endroit écrit ses champs et sa note d'origine.
+function ingredientFromRecipe(recipe, name, categoryId, mode, p){
+  const now = Date.now();
+  return {
+    id: `ing_recipe_${Math.random().toString(36).slice(2,8)}${now.toString(36)}`,
+    name,
+    categoryId,
+    profile: 'solid',
+    allowedUnits: ['g'],
+    defaultUnit: 'g',
+    conversions: { pieceWeightG: 0, mlWeightG: 0, tbspWeightG: 0, tspWeightG: 0 },
+    kcal: Number(p.kcal100 || 0),
+    p: Number(p.p100 || 0),
+    carbs: Number(p.c100 || 0),
+    fat: Number(p.f100 || 0),
+    note: `Créé depuis la recette « ${String(recipe?.name || 'Recette')} » — base ${mode === 'final' ? 'poids final' : 'poids calculé'} : ${fmt1(p.usedWeight)} g`,
+    thumb: sanitizeImageSrc(recipe?.thumbDataUrl || ''),
+  };
+}
+/* v19.2.0 — conversion à la manière de la maquette : la fenêtre de l'ingrédient s'ouvre préremplie. Base de poids :
+   le poids cuit de la recette s'il existe, sinon la somme des lignes (décision du propriétaire, 27 décembre 2026).
+   Rend l'ingrédient à proposer, sans rien enregistrer ; null si la recette manque, a une source absente ou n'a pas de poids. */
+function recipeConversionDraft(recipeId){
+  const recipe = (typeof getRuntimeRecipes === 'function' ? getRuntimeRecipes() : []).find(r=>String(r?.id)===String(recipeId));
+  if(!recipe || window.NutriAppData.missingRecipeRows(recipe).length) return null;
+  const mode = Number(recipe?.cookedWeight || recipe?.poidsCuit || 0) > 0 ? 'final' : 'rows';
+  const p = computeRecipeConversionPreview(recipe, mode, '');
+  if(!p.valid) return null;
+  return ingredientFromRecipe(recipe, String(recipe?.name || 'Recette').trim() || 'Recette', 'autre', mode, p);
+}
+
 function convertRecipeToIngredient(recipeId){
   const recipes = typeof getRuntimeRecipes === 'function' ? getRuntimeRecipes() : [];
   const recipe = recipes.find(r=>String(r?.id)===String(recipeId));
@@ -332,24 +368,13 @@ function convertRecipeToIngredient(recipeId){
     return false;
   }
   const list = typeof getRuntimeIngredients === 'function' ? getRuntimeIngredients().slice() : [];
-  const now = Date.now();
-  const ing = {
-    id: `ing_recipe_${Math.random().toString(36).slice(2,8)}${now.toString(36)}`,
-    name,
-    categoryId,
-    profile: 'solid',
-    allowedUnits: ['g'],
-    defaultUnit: 'g',
-    conversions: { pieceWeightG: 0, mlWeightG: 0, tbspWeightG: 0, tspWeightG: 0 },
-    kcal: Number(p.kcal100 || 0),
-    p: Number(p.p100 || 0),
-    carbs: Number(p.c100 || 0),
-    fat: Number(p.f100 || 0),
-    note: `Créé depuis la recette « ${String(recipe?.name || 'Recette')} » — base ${mode === 'final' ? 'poids final' : 'poids calculé'} : ${fmt1(p.usedWeight)} g`,
-    thumb: sanitizeImageSrc(recipe?.thumbDataUrl || ''),
-  };
+  const ing = ingredientFromRecipe(recipe, name, categoryId, mode, p);
   list.push(ing);
-  if(typeof setRuntimeIngredients === 'function') setRuntimeIngredients(list);
+  if(typeof setRuntimeIngredients !== 'function' || !setRuntimeIngredients(list)){
+    const ov = byId('recipeConvertOverlay');
+    window.NutriStorageNotice.show(ov?.querySelector('.recipeConvertModal') || ov, window.NutriStorageNotice.message('Ingrédients'), '.recipeConvertActions');
+    return false;
+  }
   if(statusEl){ statusEl.textContent = 'Ingrédient créé dans la bibliothèque.'; statusEl.style.color = 'var(--g900)'; }
   closeRecipeConvertModal();
   try{ if(typeof renderIngredientGrid === 'function') renderIngredientGrid(); }catch(_e){}
@@ -417,11 +442,14 @@ function ensureThumbFileInput(){
     }
 
     const recipes = getRuntimeRecipes();
-    const r = recipes.find(x=>x.id===rid);
-    if(!r) return;
+    if(!recipes.some(x=>x.id===rid)) return;
 
-    r.thumbDataUrl = dataUrl;
-    setRuntimeRecipes(recipes);
+    // Copie : les objets lus sont partagés avec window.recipes.
+    const next = recipes.map(x=>x.id===rid ? { ...x, thumbDataUrl:dataUrl } : x);
+    if(!setRuntimeRecipes(next)){
+      alert(window.NutriStorageNotice.message('Recettes'));
+      return;
+    }
     renderRecipesPage(); // refresh list to show image
   });
 
@@ -432,6 +460,22 @@ function openThumbImportForRecipe(recipeId){
   __thumbTargetRecipeId = recipeId;
   const inp = ensureThumbFileInput();
   inp.click();
+}
+
+// v19.1.1 — retrait de la photo d'une recette (demande du propriétaire). Même forme que pour un ingrédient :
+// confirmation, écriture par le stockage de l'application, champ thumbDataUrl conservé et vidé.
+function removeRecipeThumb(recipeId){
+  const recipes = getRuntimeRecipes();
+  const rid = String(recipeId || '');
+  if(!recipes.some(x=>String(x.id)===rid && x.thumbDataUrl)) return false;
+  if(!confirm("Retirer la photo de cette recette ? Cette action est irréversible.")) return false;
+  const next = recipes.map(x=>String(x.id)===rid ? { ...x, thumbDataUrl:"" } : x);
+  if(!setRuntimeRecipes(next)){
+    alert(window.NutriStorageNotice.message('Recettes'));
+    return false;
+  }
+  renderRecipesPage();
+  return true;
 }
 
 function renderRecipeThumb(thumbEl, recipe){
@@ -593,6 +637,26 @@ function buildRowCard(row, options){
     </div>
   `;
   return card;
+}
+
+/* v19.1.0 — lecture d'une ligne pour la page Recettes du Studio. Même résolution (resolveRecipeRow) et même libellé
+   de quantité (formatRowDisplayQty) que buildRowCard ci-dessus ; factor met la quantité à l'échelle. */
+function describeRecipeRow(row, factor){
+  const scale = Number(factor) > 0 ? Number(factor) : 1;
+  const sourceRow = { ...row, qty: toNum(row?.qty) * scale };
+  const resolveRecipeRow = getResolveRecipeRow();
+  const resolved = (typeof resolveRecipeRow === "function") ? resolveRecipeRow(sourceRow, getRuntimeIngredients()) : null;
+  const ing = resolved?.ing || getIngredientById(sourceRow?.ingredientId);
+  const qty = resolved ? resolved.qty : clamp(toNum(sourceRow?.qty), 0, 1e9);
+  const unit = resolved ? resolved.unit : (String(sourceRow?.unit || "g").trim() || "g");
+  const gramsResolved = resolved ? resolved.gramsResolved : (unit === "g" ? qty : 0);
+  return {
+    ingredientId: ing ? String(ing.id || "") : "",
+    name: String(ing?.name || row?.ingredientName || "—").trim() || "—",
+    thumb: ingredientThumbSrc(ing),
+    text: formatRowDisplayQty(ing, gramsResolved, qty, unit),
+    grams: gramsResolved
+  };
 }
 
 function renderRecipeBody(partsOverride){
@@ -816,7 +880,7 @@ function enhanceScenarioHeaderUi(){
 
   pdfBtn.classList.add("scenarioExportBtn", "scenarioActionGhost");
   pdfBtn.setAttribute("title", "Exporter la recette affichée en PDF");
-  pdfBtn.innerHTML = '<span class="scenarioExportText">Exporter PDF</span>';
+  pdfBtn.innerHTML = '<span class="scenarioExportText">PDF</span>';
 
   portionControl.append(partsWrap, minusBtn, plusBtn);
   secondary.append(pdfBtn);
@@ -840,6 +904,10 @@ function openRecipeScenario(id){
   const recipes = getRuntimeRecipes();
   const r = recipes.find(x=>x.id===id);
   if(!r){ alert("Recette introuvable."); return; }
+  if(window.NutriAppData.missingRecipeRows(r).length){
+    openRecipeDetail(id);
+    return;
+  }
   ensureScenarioOverlayShell();
   setCurrentRecipe(normalizeRecipe(r));
   byId("recipeTitle").textContent = r.name || "—";
@@ -998,6 +1066,28 @@ function renderRecipeDetail(recipe){
     </aside>
   `;
 
+  const missing = window.NutriAppData.missingRecipeRows(recipe);
+  if(!missing.length){
+    const pdf = document.createElement('button');
+    pdf.className = 'btn ghost';
+    pdf.type = 'button';
+    pdf.textContent = 'Imprimer / PDF';
+    pdf.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('nutri:print-recipe', {detail:recipe}));
+    });
+    body.querySelector('.exchangeDetailActions').appendChild(pdf);
+  }
+  if(missing.length){
+    const warning = document.createElement('div');
+    warning.className = 'createHint';
+    warning.setAttribute('role','status');
+    const names = missing.map(row => row.ingredientName || row.ingredientId || 'Ligne sans source');
+    warning.textContent = 'Source absente — ' + names.join(', ') +
+      '. Totaux, adaptation et conversion indisponibles. Dans Modifier, sélectionne les ingrédients manquants.';
+    const blocks = body.querySelectorAll('.recipeDetailBlock');
+    blocks[0].replaceWith(warning);
+    blocks[1].remove();
+  }
   const catEl = body.querySelector("[data-detail-cat]");
   applyTheme(catEl, catId);
 
@@ -1156,6 +1246,7 @@ window.NutriApp = Object.assign({}, window.NutriApp || {}, {
     deleteRecipe
   })
 });
+ns.actions = Object.assign({}, ns.actions || {}, { describeRecipeRow, openRecipeConvertModal, recipeConversionDraft, conversionPreview:computeRecipeConversionPreview, openThumbImportForRecipe, removeRecipeThumb, openRecipeEditor, duplicateRecipe, deleteRecipe });
 window.setRecipeStatusSafe = setRecipeStatusSafe;
 window.seedDemoIngredients = seedDemoIngredients;
 window.seedDemoRecipes = seedDemoRecipes;

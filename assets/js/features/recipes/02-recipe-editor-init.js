@@ -104,24 +104,22 @@
     const ok = confirm(`Supprimer la catégorie “${label}” ?\n\nToutes vos recettes seront déplacées dans la catégorie “Autre”.`);
     if(!ok) return;
 
-    // 1) remove custom category
+    // 1) déplacer d'abord les recettes vers « autre » : si l'écriture est refusée, la catégorie reste
+    const recipes = window.getRuntimeRecipes();
+    if(recipes.some(r=>r.categoryId===catId)
+      && !window.setRuntimeRecipes(recipes.map(r=>r.categoryId===catId ? { ...r, categoryId:"autre" } : r))){
+      const msg = window.NutriStorageNotice.message("Recettes");
+      setRecipeStatusSafe(msg, "err");
+      window.NutriStorageNotice.show(byId("recipeCreateModal"), msg);
+      return;
+    }
+    window.NutriStorageNotice?.clear(byId("recipeCreateModal"));
+
+    // 2) remove custom category
     const _cats = Array.isArray(window.recipeCatsCustom) ? window.recipeCatsCustom.slice() : [];
     _cats.splice(idx,1);
     window.recipeCatsCustom = _cats;
     window.saveRecipeCatsCustom && window.saveRecipeCatsCustom(_cats);
-
-    // 2) migrate existing recipes to "autre" (best-effort)
-    try{
-      const keyRecipes = (typeof STORAGE_KEYS==="object" && STORAGE_KEYS && STORAGE_KEYS.recipes) ? STORAGE_KEYS.recipes : "nutriapp.recipes.v2";
-      const arr = NutriStorage.readJSON(keyRecipes, []);
-      if(Array.isArray(arr)){
-        let changed = false;
-        for(const r of arr){
-          if(r && r.categoryId===catId){ r.categoryId = "autre"; changed = true; }
-        }
-        if(changed) NutriStorage.writeJSON(keyRecipes, arr);
-      }
-    }catch(e){}
 
     // 3) rebuild select + keep user on "autre"
     populateRecipeCategorySelect(sel);

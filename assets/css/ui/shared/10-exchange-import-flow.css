@@ -73,9 +73,4 @@
 /* Mobile : un plafond générique (.createBody, 01-core.css) laissait ~90 px vides sous le pied de fenêtre */
 #exchangeImportOverlay .exchangeBody{ max-height:none !important; }
 
-/* Bouton principal de la page Échanges */
-#btnSystemImportFile{
-  background:var(--g800, #2B6542) !important;
-  color:#fff !important;
-  border-color:transparent !important;
-}
+/* v18.1 — l'ancien style du bouton « Importer un fichier » est remplacé par les encarts (12-exchange-hub-and-export.css). */

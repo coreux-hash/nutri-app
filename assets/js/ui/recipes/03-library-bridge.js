@@ -211,6 +211,9 @@
     openIngredientLibraryFromRecipe,
     returnToRecipeModal,
     clear: clearBridge,
+    // v19.2.1 — même mode de choix pour la fenêtre de recette du Studio : begin() l'ouvre, take() rend les ingrédients cochés et le referme.
+    begin(){ state.active = true; state.selectedIngredientIds.clear(); syncReturnButton(); },
+    take(){ const ids = [...state.selectedIngredientIds].map(id=>String(id||'').trim()).filter(Boolean); clearBridge(); return ids; },
     syncIngredientLibraryModeUI
   };
 
