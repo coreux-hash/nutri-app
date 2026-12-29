@@ -53,6 +53,7 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
         </div>
         ${items.length ? `<div class="backupReportList">${items.map(item => `<div class="backupReportItem" data-level="${escapeHtml(item.level)}">${escapeHtml(item.text)}</div>`).join('')}</div>` : ''}
       `;
+      reportEl.scrollIntoView?.({ block:'nearest' }); // v19.6.2 : le rapport est en haut de la fenêtre
     }
     function parseJsonBox(){
       const raw = (jsonBox?.value || '').trim();

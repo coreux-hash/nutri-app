@@ -300,6 +300,19 @@
     return '<div class="total"><b>Par part · ' + plural(t.parts, 'part') + '</b>' + stats(t.perPart) + '<small>Recette entière · ' + nf(t.totalKcal) + ' kcal · ' + fmt(t.weight) + ' g' + (t.cooked ? ' après cuisson' : '') + '</small></div>'
       + '<div class="review base100"><b>Base pour 100 g</b>' + stats(t.per100) + '</div>';
   }
+  /* v19.6.2, décision du propriétaire (29 décembre 2026) : le nuancier d'Android ouvre d'abord huit couleurs toutes faites, et une
+     page web ne peut pas le régler. Le carré ouvre donc les curseurs de NutriApp, sous la rangée (comportement : 03-coque.js).
+     La couleur reste portée par un champ, au même identifiant qu'avant. */
+  function colorWell(id, color){
+    return '<input id="' + id + '" type="hidden" value="' + E(color) + '"><button type="button" class="colorwell" data-well="' + id + '" aria-expanded="false" aria-controls="' + id + 'tuner"'
+      + ' aria-label="Régler la couleur de la nouvelle catégorie" title="Régler la couleur de la nouvelle catégorie"><span style="background:' + E(color) + '"></span></button>';
+  }
+  function colorTuner(id){
+    const range = (key, label, max) => '<label>' + label + '<input type="range" data-tune="' + key + '" min="0" max="' + max + '" step="1"></label>';
+    return '<div class="tuner" id="' + id + 'tuner" data-for="' + id + '" role="group" aria-label="Réglage de la couleur" hidden>'
+      + range('h', 'Teinte', 360) + range('s', 'Saturation', 100) + range('v', 'Valeur', 100)
+      + '<label class="hexline">Code couleur<input type="text" data-tune="hex" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>';
+  }
   /* o : { kind, step, editing, draft, enabled, categories:[{value,label}], preview, pre, preOptions, total, customCategory, color } */
   function editorBody(o){
     const d = o.draft;
@@ -312,8 +325,7 @@
       /* Amendement du propriétaire (27 décembre 2026), repris de la v18 : le champ « Nouvelle catégorie » et sa palette
          n'apparaissent que si « Autre » est choisi. Suppression d'une catégorie personnalisée : hors maquette. */
       + (d.categoryId === 'autre' ? '<div class="wide catnew"><label>Nouvelle catégorie<input id="newcat" placeholder="Ex. Batch cooking"></label>'
-        /* v19.6.1, décision du propriétaire (28 décembre 2026) : le nuancier du navigateur remplace les douze pastilles. */
-        + '<input id="newcatcolor" class="colorwell" type="color" value="' + E(o.color || '#D7A27E') + '" aria-label="Couleur de la nouvelle catégorie" title="Couleur de la nouvelle catégorie">' + A('newcat', 'Ajouter')
+        + colorWell('newcatcolor', o.color || '#D7A27E') + A('newcat', 'Ajouter') + colorTuner('newcatcolor')
         + '</div>' : '')
       + (o.customCategory ? '<div class="wide catdel">' + A('delcat', 'Supprimer la catégorie « ' + E(o.customCategory) + ' »', 'bare') + '</div>' : '')
       + field(d, 'tags', 'Mots-clés', true) + field(d, 'parts', 'Nombre de parts *', false, 'number') + field(d, 'prepTime', 'Durée', false, 'text', '20 min')
@@ -410,15 +422,14 @@
   /* ----- Atelier ----- */
   /* o : { isNew, draft:{ title, category, tags, objective, prep }, categories:[libellés] } */
   /* v19.6.1, décisions du propriétaire (28 et 29 décembre 2026) : un « + » à côté de la liste ouvre une ligne
-     Nom · couleur · Ajouter · × ; le carré de couleur ouvre le nuancier du navigateur. Une catégorie créée se supprime ici.
+     Nom · couleur · Ajouter · × ; le carré de couleur ouvre les curseurs (v19.6.2). Une catégorie créée se supprime ici.
      o : { draft, categories:[String], newcat:{ name, color }|null, customCategory:String } */
   function benchFields(o){
     const d = o.draft, cats = [{ value:'', label:'Choisir' }].concat(o.categories.map(c => ({ value:c, label:c })));
     return field(d, 'category', 'Catégorie', false, cats) + A('catplus', I('plus'), 'catplus', 'Nouvelle catégorie') + field(d, 'tags', 'Mots-clés')
       + field(d, 'objective', 'Objectif', true) + field(d, 'prep', 'Organisation', true, 'area')
       + (o.newcat ? '<div class="catline"><label>Nouvelle catégorie<input id="mcatname" maxlength="40" placeholder="Ex. Semaine chargée" value="' + E(o.newcat.name || '') + '"></label>'
-        + '<input id="mcatcolor" class="colorwell" type="color" value="' + E(o.newcat.color) + '" aria-label="Couleur de la nouvelle catégorie" title="Couleur de la nouvelle catégorie">'
-        + A('catadd', 'Ajouter', 'primary') + A('catclose', I('close'), 'bare', 'Fermer la nouvelle catégorie') + '</div>' : '')
+        + colorWell('mcatcolor', o.newcat.color) + A('catadd', 'Ajouter', 'primary') + A('catclose', I('close'), 'bare', 'Fermer la nouvelle catégorie') + colorTuner('mcatcolor') + '</div>' : '')
       + (o.customCategory ? '<div class="catdel">' + A('mcatdel', 'Supprimer la catégorie « ' + E(o.customCategory) + ' »', 'bare') + '</div>' : '');
   }
   function workshop(o){

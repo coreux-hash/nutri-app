@@ -1,6 +1,6 @@
 """Parcours des catégories de menu en couleur (v19.6.1), navigateur sans affichage, à 1460 et 390 px.
 Usage : python qa/studio-categories-menus.py <dossier de sortie>. Profil jetable, données fictives.
-Le nuancier du système ne s'ouvre pas sans affichage : la couleur est posée sur le champ, avec l'événement que le nuancier émet."""
+v19.6.2 : la couleur se règle avec les curseurs de NutriApp (Teinte, Saturation, Valeur) ou son code."""
 import functools, http.server, json, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -47,15 +47,21 @@ with sync_playwright() as p:
         rec(tag, 'C02 ligne de création fermée au départ ; aucun lien de suppression pour une catégorie d’origine', S('.catline').count() == 0 and S('#bench .catdel').count() == 0)
         high0 = box('#bench details')[3]
         S('#bench .catplus').click(); pg.wait_for_timeout(200)
-        parts = Q("return [...root.querySelectorAll('.catline label, .catline .colorwell, .catline [data-a=wcatadd], .catline [data-a=wcatclose]')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})")
+        parts = Q("return [...root.querySelectorAll('.catline>label, .catline .colorwell, .catline [data-a=wcatadd], .catline [data-a=wcatclose]')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})")
         apart = all(i == j or a[2] <= b[0] + 1 or b[2] <= a[0] + 1 or a[3] <= b[1] + 1 or b[3] <= a[1] + 1 for i, a in enumerate(parts) for j, b in enumerate(parts))
         inside = box('.catline'); wide = box('#bench details .fields')
         rec(tag, 'C03 ligne Nom · couleur · Ajouter · × sur une rangée, dans le bloc, le nom a le curseur', len(parts) == 4 and apart and len({q[3] for q in parts}) == 1 and inside[0] >= wide[0] and inside[0] + inside[2] <= wide[0] + wide[2] + 1 and Q("return root.activeElement&&root.activeElement.id") == 'mcatname', f'{parts} bloc ouvert +{box("#bench details")[3] - high0} px')
-        rec(tag, 'C04 champ de couleur du navigateur', Q("const c=root.querySelector('#mcatcolor');return [c.type,c.value]") == ['color', '#9d8db7'])
+        rec(tag, 'C04 carré de couleur : curseurs fermés au départ', Q("return [root.querySelector('#mcatcolor').value,root.querySelector('.tuner').hidden]") == ['#9D8DB7', True])
         S('[data-a="wcatadd"]').click(); pg.wait_for_timeout(150)
         rec(tag, 'C05 nom vide refusé avec un message, rien d’écrit', Q("return root.querySelector('#bench .warn').textContent") == 'Indique le nom de la nouvelle catégorie.' and stored() is None)
         S('#mcatname').fill('Semaine chargée')
-        Q("const c=root.querySelector('#mcatcolor');c.value='#7a3fb0';c.dispatchEvent(new Event('input',{bubbles:true}))")
+        S('.catline .colorwell').click(); pg.wait_for_timeout(150)
+        hsv = [S(f'[data-tune="{k}"]').input_value() for k in 'hsv']
+        rec(tag, 'C05b un seul appui sur le carré : trois curseurs, à la couleur en cours', S('.tuner').is_visible() and hsv == ['263', '23', '72'], hsv)
+        S('[data-tune="h"]').fill('120'); S('[data-tune="s"]').fill('100'); S('[data-tune="v"]').fill('100')
+        rec(tag, 'C05c curseurs : la couleur, son code et le carré suivent', S('#mcatcolor').input_value() == '#00FF00' and S('[data-tune="hex"]').input_value() == '#00FF00' and Q("return getComputedStyle(root.querySelector('.catline .colorwell span')).backgroundColor") == 'rgb(0, 255, 0)')
+        S('[data-tune="hex"]').fill('#7a3fb'); partial = S('#mcatcolor').input_value(); S('[data-tune="hex"]').fill('#7a3fb0')
+        rec(tag, 'C05d code incomplet ignoré, code complet appliqué', partial == '#00FF00' and S('#mcatcolor').input_value() == '#7A3FB0')
         pg.screenshot(path=str(OUT / f'categories-{vp[0]}-ligne.png'))
         S('[data-a="wcatadd"]').click(); pg.wait_for_timeout(250)
         rec(tag, 'C06 catégorie enregistrée avec la couleur choisie, sélectionnée ; la ligne se referme', stored() == [dict(label='Semaine chargée', color='#7A3FB0')] and S('#bench [data-f="category"]').input_value() == 'Semaine chargée' and S('.catline').count() == 0, stored())

@@ -22,7 +22,7 @@
   if(!host || !R) return;
 
   const root = host.attachShadow({ mode:'open' });
-  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.4.8', 'assets/css/studio/ajouts.css?v=19.6.1'].map(href => {
+  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.4.8', 'assets/css/studio/ajouts.css?v=19.6.2'].map(href => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -192,6 +192,53 @@
         return;
     }
     for(const handler of handlers){ if(handler.action && handler.action(a, button, event) === true) return; }
+  });
+
+  /* ----- v19.6.2 : curseurs de couleur (rendu : colorWell et colorTuner) -----
+     Le champ caché garde la couleur et émet « input », comme le faisait le nuancier du navigateur : les pages n'ont rien à savoir. */
+  const AD = window.NutriStudioAdapt;
+  const tune = (box, key) => box.querySelector('[data-tune="' + key + '"]');
+  function paintTuner(box, color){
+    const h = Number(tune(box, 'h').value), s = Number(tune(box, 's').value), v = Number(tune(box, 'v').value);
+    box.style.setProperty('--s0', AD.hsvToHex(h, 0, v));
+    box.style.setProperty('--s1', AD.hsvToHex(h, 100, v));
+    box.style.setProperty('--v1', AD.hsvToHex(h, s, 100));
+    root.querySelector('[data-well="' + box.dataset.for + '"] span').style.background = color;
+  }
+  function loadTuner(box, color){
+    const c = AD.hexToHsv(color);
+    ['h', 's', 'v'].forEach(key => { tune(box, key).value = c[key]; });
+    paintTuner(box, color);
+  }
+  root.addEventListener('click', event => {
+    const well = event.target.closest?.('[data-well]');
+    if(!well) return;
+    const box = root.getElementById(well.dataset.well + 'tuner'), color = root.getElementById(well.dataset.well).value.toUpperCase();
+    box.hidden = !box.hidden;
+    well.setAttribute('aria-expanded', String(!box.hidden));
+    if(box.hidden) return;
+    tune(box, 'hex').value = color;
+    loadTuner(box, color);
+    box.scrollIntoView({ block:'nearest' });
+    tune(box, 'h').focus({ preventScroll:true });
+  });
+  root.addEventListener('input', event => {
+    const key = event.target.dataset?.tune, box = key && event.target.closest('.tuner');
+    if(!box) return;
+    let color;
+    if(key === 'hex'){
+      const typed = event.target.value.trim().replace(/^#?/, '#').toUpperCase();
+      if(!/^#[0-9A-F]{6}$/.test(typed)) return;   // saisie en cours : la dernière couleur valable reste
+      color = typed;
+      loadTuner(box, color);
+    }else{
+      color = AD.hsvToHex(Number(tune(box, 'h').value), Number(tune(box, 's').value), Number(tune(box, 'v').value));
+      tune(box, 'hex').value = color;
+      paintTuner(box, color);
+    }
+    const field = root.getElementById(box.dataset.for);
+    field.value = color;
+    field.dispatchEvent(new Event('input', { bubbles:true }));
   });
 
   window.addEventListener('nutriapp:navigationchange', event => {

@@ -135,8 +135,8 @@ test('fenêtre recette : champs, ajouts décidés par le propriétaire, lignes e
   // v19.2.1 : champ et palette seulement si « Autre » est choisi (comme en v18).
   assert.equal(/newcat|tints/.test(s0), false, 'catégorie « Midi » choisie : pas de champ de nouvelle catégorie');
   const other = R.editorFrame(Object.assign({ step:0 }, o, { draft:Object.assign({}, d, { categoryId:'autre' }), customCategory:'' }));
-  // v19.6.1, décision du propriétaire (28 décembre 2026) : le nuancier du navigateur remplace les douze pastilles (retour sur le choix du 27 décembre).
-  assert.match(other, /<div class="wide catnew"><label>Nouvelle catégorie<input id="newcat" placeholder="Ex\. Batch cooking"><\/label><input id="newcatcolor" class="colorwell" type="color" value="#[0-9A-Fa-f]{6}" aria-label="Couleur de la nouvelle catégorie" title="Couleur de la nouvelle catégorie"><button data-a="wnewcat" class="" >Ajouter<\/button><\/div>/);
+  // v19.6.1, décision du propriétaire (28 décembre 2026) : un carré de couleur remplace les douze pastilles ; v19.6.2 (29 décembre) : il ouvre les curseurs de NutriApp, plus le nuancier du système.
+  assert.match(other, /<div class="wide catnew"><label>Nouvelle catégorie<input id="newcat" placeholder="Ex\. Batch cooking"><\/label><input id="newcatcolor" type="hidden" value="#DDB545"><button type="button" class="colorwell" data-well="newcatcolor" aria-expanded="false" aria-controls="newcatcolortuner" aria-label="Régler la couleur de la nouvelle catégorie" title="Régler la couleur de la nouvelle catégorie"><span style="background:#DDB545"><\/span><\/button><button data-a="wnewcat" class="" >Ajouter<\/button><div class="tuner" id="newcatcolortuner" [^>]*hidden>/);
   assert.equal(/class="tints"|wtint/.test(other), false);
   assert.match(s0, /<div class="wide catdel"><button data-a="wdelcat" class="bare" >Supprimer la catégorie « Midi »<\/button><\/div>/);
   assert.equal(/catdel/.test(R.editorFrame(Object.assign({ step:0 }, o, { customCategory:'' }))), false, 'suppression proposée pour une catégorie personnalisée seulement');

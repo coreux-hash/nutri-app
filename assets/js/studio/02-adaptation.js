@@ -352,6 +352,18 @@
     for(let i = 0; i < 12 && contrast('#14261d', mixWithCream(main, .5)) < 4.5; i += 1) main = scale(main, .85, 255);
     return { main, deep:scale(main, .70, 0), soft:mixWithCream(main, .26) };
   }
+  /* v19.6.2 : sélecteur de couleur de NutriApp, curseurs Teinte (0-360), Saturation et Valeur (0-100). */
+  function hexToHsv(hex){
+    const [r, g, b] = [1, 3, 5].map(j => parseInt((validHex(hex) ? String(hex) : '#000000').substr(j, 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h:Math.round(h * 60) % 360, s:max === 0 ? 0 : Math.round(d / max * 100), v:Math.round(max * 100) };
+  }
+  function hsvToHex(h, s, v){
+    const S = s / 100, V = v / 100;
+    const at = n => { const k = (n + h / 60) % 6; return Math.round((V - V * S * Math.max(0, Math.min(k, 4 - k, 1))) * 255); };
+    return '#' + [5, 3, 1].map(n => at(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
   const MENU_LANES = ['breakfast', 'lunch', 'dinner', 'snack'];
   const MENU_LANE_LABELS = ['Matin', 'Midi', 'Soir', 'Snack'];
   const MENU_STATUS = { draft:'Brouillon', complete:'Composé', incomplete:'À composer', missing:'Source absente' };
@@ -629,7 +641,7 @@
     RECIPE_SOFT, prepLabel, toRecipeCard, matchesRecipeQuery, filterSortRecipes, recipeCategoriesOf, stepPortion,
     MACROS, parseNumber, ingredientDraft, enabledUnits, ingredientRaw, checkIngredient, recipeDraft, recipeFields, recipeBaseRows,
     checkRecipe, uniqueName, proposal, stepQuantity,
-    MENU_TONE, MENU_TONES, MENU_NEUTRAL, menuTone, menuToneFrom, MENU_LANES, MENU_LANE_LABELS, MENU_STATUS, MENU_SORTS, MENU_CATEGORIES, MENU_KIND, MENU_KIND_LABEL, CATALOG_PAGE,
+    MENU_TONE, MENU_TONES, MENU_NEUTRAL, menuTone, menuToneFrom, hexToHsv, hsvToHex, MENU_LANES, MENU_LANE_LABELS, MENU_STATUS, MENU_SORTS, MENU_CATEGORIES, MENU_KIND, MENU_KIND_LABEL, CATALOG_PAGE,
     menuRows, menuKpis, menuCovers, toMenuCard, menuFiltersOf, filterSortMenus, menuDraft, seedDraft, addDraftLine, moveDraftLine,
     duplicateDraftLine, removeDraftLine, setDraftNote, checkMenu, menuSnapshot, menuDraftKey, menuCatalog, timesInLane,
     PACK_TYPE, PACK_KIND, PACK_TYPE_LABEL, PACK_TONE, PACK_DEFAULT_MESSAGE, packSelection, packCounts, packAutoTitle, packFileName, packLinked,

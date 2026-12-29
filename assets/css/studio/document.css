@@ -18,3 +18,59 @@ body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-acti
    son propre conteneur de défilement, sans défiler, et la barre du bas de l'Atelier de menu (position:sticky) ne reste plus collée
    au bas de l'écran. Sur les pages migrées, le débordement horizontal reste coupé par html seul. */
 @media (max-width:680px){body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]){overflow-x:visible!important}}
+
+/* v19.6.2 — fenêtre « Sauvegarde complète » à la présentation des fenêtres de création du Studio (demande du propriétaire, 29 décembre 2026).
+   Elle reste hors de l'arbre d'ombre, avec ses identifiants. L'ancienne présentation a été retirée de 09-responsive-cousin-fix.css et la fenêtre
+   porte ses propres classes : aucune règle à forcer. */
+#backupOverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px 14px;background:#082d25a6;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#backupOverlay .backupModal{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;width:min(740px,96vw);height:min(720px,calc(100dvh - 48px));max-height:none;margin:0;border:0;border-radius:24px;background:#fffef9;box-shadow:none;color:#143d33;font:15px M,Arial,sans-serif}
+#backupOverlay .backupTop{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:0;padding:12px 20px;border-bottom:1px solid #d8dfd5;background:#fffef9}
+#backupOverlay .backupIcon:first-child{display:none}
+#backupOverlay .backupTitle{flex:1;margin:0;text-align:left;color:#143d33;font:700 22px/1.2 M,Arial,sans-serif;letter-spacing:-.03em}
+#backupOverlay .backupIcon:last-child{cursor:pointer;display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #d8dfd5;border-radius:13px;background:#fff;box-shadow:none;color:#143d33}
+#backupOverlay .backupIcon:last-child svg{width:22px;height:22px}
+#backupOverlay .backupBody{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;flex:1 1 0;max-height:none;padding:18px 21px;background:none}
+#backupOverlay .backupBody>*{flex:none}
+#backupOverlay .backupSection{display:grid;gap:12px;padding:16px;border:1px solid #d8dfd5;border-radius:18px;background:#f6f7ef;box-shadow:none}
+#backupOverlay .backupSectionTitle{display:block;margin:0;color:#143d33;font:700 17px/1.2 M,Arial,sans-serif;letter-spacing:-.02em}
+#backupOverlay .backupSectionTitle::after{content:none}
+#backupOverlay :is(.backupSectionHint,.backupModeHelp,.backupLead){display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#4a6a5c;font:14px/1.45 M,Arial,sans-serif}
+#backupOverlay .backupLead{font-size:13px}
+#backupOverlay :is(.backupActionRail,.backupModeBtns){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+#backupOverlay :is(.backupBtn,.pillBtn){box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:46px;margin:0;padding:8px 14px;border:1px solid #d8dfd5;border-radius:13px;box-shadow:none;font:700 15px/1.2 M,Arial,sans-serif;text-align:center}
+#backupOverlay .backupBtn.gray{background:#fff;color:#143d33}
+#backupOverlay :is(.backupBtn,.pillBtn).green{background:#104537;border-color:#104537;color:#fff}
+#backupOverlay .backupBtn:disabled{opacity:.55;cursor:default}
+#backupOverlay :is(button,input,textarea):focus-visible{outline:3px solid #d88a21;outline-offset:2px}
+#backupOverlay .importModeBox{display:grid;gap:10px;padding:0;border:0;background:none}
+#backupOverlay .backupModeBtns{padding:4px;border-radius:15px;background:#e5ebe0}
+#backupOverlay .backupModeBtns .backupBtn{min-height:44px;border-color:transparent}
+#backupOverlay .backupModeBtns .backupBtn.gray{background:none}
+#backupOverlay .backupEmailRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+#backupOverlay .backupEmailField{display:grid;grid-template-columns:none;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#backupOverlay .backupEmailField span{color:#143d33;font:700 13px M,Arial,sans-serif}
+#backupOverlay .backupEmailField input{box-sizing:border-box;width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid #d4dfd4;border-radius:12px;background:#fffefa;color:#17352d;font:16px M,Arial,sans-serif}
+#backupOverlay .backupJsonBox{display:block;box-sizing:border-box;width:100%;resize:vertical;font:13px/1.45 ui-monospace,Consolas,monospace;height:132px;min-height:132px;padding:10px 12px;border:1px solid #d4dfd4;border-radius:12px;background:#fffefa;box-shadow:none;color:#17352d}
+#backupOverlay .backupReport{margin:0;padding:14px;border:1px solid #cadac7;border-radius:18px;background:#e8f1df;box-shadow:none;color:#143d33;font-size:14px}
+#backupOverlay .backupReportTitle{margin:0 0 8px;color:#143d33;font-size:16px;font-weight:700}
+#backupOverlay .backupReportGrid{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#backupOverlay .backupReportCell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border:1px solid #cadac7;border-radius:12px;background:#fffef9}
+#backupOverlay .backupReportCell b{font-size:22px;line-height:1;color:#143d33;font-weight:700}
+#backupOverlay .backupReportCell span{color:#4a6a5c;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}
+#backupOverlay .backupReportList{display:grid;gap:6px;margin-top:10px}
+#backupOverlay .backupReportItem{padding:8px 10px;border:1px solid;border-radius:12px;border-color:#cadac7;background:#fffef9;overflow-wrap:anywhere}
+#backupOverlay .backupReportItem[data-level="ok"]{border-color:#cadac7;background:#fffef9;color:#143d33}
+#backupOverlay .backupReportItem[data-level="warning"]{border-color:#f0d7a8;background:#fff0d6;color:#783511}
+#backupOverlay .backupReportItem[data-level="error"]{border-color:#f1c2b4;background:#fde6df;color:#8b2a13}
+#backupOverlay .backupStatus{flex:none;min-height:0;margin:0;padding:9px 20px;border-top:1px solid #d8dfd5;color:#143d33;font:700 14px/1.35 M,Arial,sans-serif;overflow-wrap:anywhere}
+#backupOverlay .backupStatus:empty{display:none}
+#backupOverlay .backupFoot{display:flex;flex:none;justify-content:space-between;gap:9px;padding:12px 20px;border-top:1px solid #d8dfd5;background:#fffef9}
+#backupOverlay .backupFoot .backupBtn{width:auto;min-width:132px}
+@media(max-width:680px){
+ #backupOverlay .backupModal{width:95vw}
+ #backupOverlay .backupTop,#backupOverlay .backupFoot{padding:12px}
+ #backupOverlay .backupBody{padding:12px;gap:12px}
+ #backupOverlay .backupSection{padding:14px}
+ #backupOverlay .backupStatus{padding:9px 12px}
+}
+@media(max-width:420px){#backupOverlay .backupEmailRow{grid-template-columns:1fr}}

@@ -228,14 +228,14 @@ test('teinte d’une catégorie créée : couleur choisie, ton foncé × 0,70, �
   assert.equal(AD.menuToneFrom('#FFFF00').main, '#FFFF00', 'une couleur claire n’est pas modifiée');
 });
 
-test('Atelier : « + », ligne de création avec nuancier du navigateur, lien de suppression', () => {
+test('Atelier : « + », ligne de création avec carré de couleur, lien de suppression', () => {
   const draft = {title:'T', category:'Récup', tags:'', objective:'', prep:'', lines:[]};
   const closed = R.benchFields({draft, categories:['Quotidien', 'Récup'], newcat:null, customCategory:''});
   assert.match(closed, /<button data-a="wcatplus" class="catplus" aria-label="Nouvelle catégorie" title="Nouvelle catégorie">/);
-  assert.equal(/catline|catdel|type="color"/.test(closed), false);
+  assert.equal(/catline|catdel|colorwell|tuner/.test(closed), false);
   assert.match(closed, /<option value="Récup" selected>Récup<\/option>/);
   const open = R.benchFields({draft, categories:['Quotidien', 'Récup'], newcat:{name:'A & "B"', color:'#9D8DB7'}, customCategory:'Récup'});
-  assert.match(open, /<div class="catline"><label>Nouvelle catégorie<input id="mcatname" maxlength="40" placeholder="Ex\. Semaine chargée" value="A &amp; &quot;B&quot;"><\/label><input id="mcatcolor" class="colorwell" type="color" value="#9D8DB7"/);
+  assert.match(open, /<div class="catline"><label>Nouvelle catégorie<input id="mcatname" maxlength="40" placeholder="Ex\. Semaine chargée" value="A &amp; &quot;B&quot;"><\/label><input id="mcatcolor" type="hidden" value="#9D8DB7"><button type="button" class="colorwell" data-well="mcatcolor" aria-expanded="false" aria-controls="mcatcolortuner" aria-label="Régler la couleur de la nouvelle catégorie" title="Régler la couleur de la nouvelle catégorie"><span style="background:#9D8DB7"><\/span><\/button>/);
   assert.match(open, /<button data-a="wcatadd" class="primary" >Ajouter<\/button><button data-a="wcatclose" class="bare" aria-label="Fermer la nouvelle catégorie"/);
   assert.match(open, /<div class="catdel"><button data-a="wmcatdel" class="bare" >Supprimer la catégorie « Récup »<\/button><\/div>/);
   assert.match(R.workshop({isNew:true, draft, categories:['Quotidien'], newcat:null, customCategory:''}), /<details><summary>Catégorie, objectif et organisation<\/summary><div class="fields"><label class="">Catégorie<select data-f="category">/);

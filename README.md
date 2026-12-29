@@ -6,7 +6,7 @@ C'est une application web en HTML, CSS et JavaScript, sans framework, sans compt
 
 **Ce n'est ni une application médicale, ni un suivi calorique.** Elle ne remplace pas l'avis d'un professionnel de santé.
 
-Version : 19.6.1.
+Version : 19.6.2.
 
 ## Ouvrir l'application
 
