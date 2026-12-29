@@ -156,6 +156,8 @@
     paintIncoming();
     if(shown()){ paintList(); paintPanel(); }
   }
+  // v19.6.3 : un paquet de cartes chargé par erreur dans la sauvegarde s'ouvre dans cette fenêtre, plus dans l'ancienne « Recevoir des cartes ».
+  window.NutriExchangeUI = Object.assign({}, window.NutriExchangeUI || {}, { receiveText:receive });
   // Une ancienne fenêtre de l'application (sauvegarde, archivage) s'ouvre telle quelle ; à sa fermeture, la page est relue.
   function legacy(overlayId, buttonId){
     const button = document.getElementById(buttonId);

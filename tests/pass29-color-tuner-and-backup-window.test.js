@@ -40,6 +40,6 @@ test('fenêtre de sauvegarde : chaque identifiant câblé est présent une fois 
   ['backupModal', 'btnBackupBack', 'btnBackupClose', 'backupReport', 'btnIngJsonExport', 'btnIngJsonDownload', 'backupEmail', 'btnBackupEmail', 'backupFileInput', 'btnBackupLoadFile', 'btnIngJsonValidate', 'ingImportModeReplace', 'ingImportModeMerge', 'btnModeReplace', 'btnModeMerge', 'ingJsonBox', 'btnIngJsonTemplate', 'btnIngJsonCopyTemplate', 'ingJsonModalStatus', 'btnIngJsonClose', 'btnIngJsonApply'].forEach(id => {
     assert.equal(block.split('id="' + id + '"').length - 1, 1, id);
   });
-  assert.match(block, /<button class="backupBtn green" disabled="" id="btnIngJsonApply"/);
+  assert.match(block, /<button class="winBtn green" disabled="" id="btnIngJsonApply"/);
   assert.match(block, /<input checked="" class="hidden" id="ingImportModeReplace"/);
 });

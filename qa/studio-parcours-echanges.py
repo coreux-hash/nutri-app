@@ -204,7 +204,7 @@ with sync_playwright() as p:
         rec(tag, 'E26 fichier de sauvegarde : routé vers la fenêtre de sauvegarde ; fichier illisible : message sur la page', r1['sauvegarde'] and not r1['fenetre'] and 'notes.json' in r2['recu'] and 'JSON lisible' in r2['recu'] and not r2['fenetre'], f"{r1['sauvegarde']} | {r2['recu']}")
         S('[data-a="wbackup"]').click(); wait(400); k1 = q(); pg.keyboard.press('Escape'); wait(400); k2 = q()
         S('[data-a="warchive"]').click(); wait(400); k3 = q(); pg.keyboard.press('Escape'); wait(400); k4 = q()
-        rec(tag, 'E27 « Sauvegarde complète » et « Archiver des ingrédients » ouvrent les anciennes fenêtres telles quelles (voie a) ; Échap les ferme', k1['sauvegarde'] and not k2['sauvegarde'] and k3['archive'] and not k4['archive'] and k4['page'] == 'system', f"{k1['sauvegarde']} {k2['sauvegarde']} {k3['archive']} {k4['archive']}")
+        rec(tag, 'E27 « Sauvegarde complète » et « Archiver des ingrédients » ouvrent leurs fenêtres (présentation du Studio depuis la v19.6.3) ; Échap les ferme', k1['sauvegarde'] and not k2['sauvegarde'] and k3['archive'] and not k4['archive'] and k4['page'] == 'system', f"{k1['sauvegarde']} {k2['sauvegarde']} {k3['archive']} {k4['archive']}")
         if vp[0] == 1460: S('[data-a="wbackup"]').click(); wait(400); pg.screenshot(path=str(OUT / 'parcours-echanges-1460-sauvegarde.png')); pg.keyboard.press('Escape'); wait(400)
 
         pg.evaluate("()=>localStorage.setItem('nutriapp.recipes.v2','{\"pas\":\"une liste\"}')"); load(); kept = pg.evaluate(RAW)

@@ -36,16 +36,17 @@
 <link href="assets/css/ui/recipes/06-recipe-mobile-polish.css" rel="stylesheet"/>
 <link href="assets/css/ui/shared/10-exchange-import-flow.css?v=18.1.2" rel="stylesheet"/>
 <link href="assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css" rel="stylesheet"/>
-<link href="assets/css/ui/shared/11-archive-to-file.css?v=18.1.2" rel="stylesheet"/>
+<link href="assets/css/ui/shared/11-archive-to-file.css?v=19.6.3" rel="stylesheet"/>
 <link href="assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2" rel="stylesheet"/>
-<link href="assets/css/studio/document.css?v=19.6.2" rel="stylesheet"/>
+<link href="assets/css/studio/document.css?v=19.6.3" rel="stylesheet"/>
 <link href="assets/css/studio/maquette-v1.8.css?v=19.0.0" rel="preload" as="style"/>
 <link href="assets/css/studio/amendements-maquette.css?v=19.4.8" rel="preload" as="style"/>
 <link href="assets/css/studio/ajouts.css?v=19.6.2" rel="preload" as="style"/>
 <link href="assets/fonts/manrope-400.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
 <link href="assets/fonts/manrope-700.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
 </head>
-<body>
+<!-- v19.6.3 : la page de départ est annoncée dès le HTML, pour que l’ancienne page ne s’affiche pas un instant avant le Studio. -->
+<body data-active-page="ingredients">
 <nutri-studio id="studioHost"></nutri-studio>
 <div class="app app--nutri">
 <div class="top">
@@ -1307,37 +1308,37 @@ miel: 10 g" rows="6"></textarea>
 </div>
 </div>
 </div>
-</div><div aria-hidden="true" class="backupWindow hidden" id="backupOverlay">
-<div aria-label="Sauvegarde complète" aria-modal="true" class="backupModal" id="backupModal" role="dialog">
-<div class="backupTop">
-<button class="backupIcon" id="btnBackupBack" title="Retour" type="button">←</button>
-<h3 class="backupTitle">Sauvegarde complète</h3>
-<button aria-label="Fermer" class="backupIcon" id="btnBackupClose" title="Fermer" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div><div aria-hidden="true" class="hidden" id="backupOverlay">
+<div aria-label="Sauvegarde complète" aria-modal="true" class="winBox" id="backupModal" role="dialog">
+<div class="winTop">
+<button class="winIcon" id="btnBackupBack" title="Retour" type="button">←</button>
+<h3 class="winTitle">Sauvegarde complète</h3>
+<button aria-label="Fermer" class="winIcon" id="btnBackupClose" title="Fermer" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div class="backupBody">
+<div class="winBody">
 <div class="backupReport hidden" id="backupReport" aria-live="polite"></div>
 <section class="backupSection backupSection--export">
 <h4 class="backupSectionTitle">Sauvegarder</h4>
-<p class="backupSectionHint">Exporter prépare la sauvegarde de toute la bibliothèque. Télécharger l’enregistre dans un fichier.</p>
+<p class="winHint">Exporter prépare la sauvegarde de toute la bibliothèque. Télécharger l’enregistre dans un fichier.</p>
 <div class="backupActionRail">
-<button class="backupBtn green" id="btnIngJsonExport" type="button">Exporter</button>
-<button class="backupBtn gray" id="btnIngJsonDownload" type="button">Télécharger</button>
+<button class="winBtn green" id="btnIngJsonExport" type="button">Exporter</button>
+<button class="winBtn gray" id="btnIngJsonDownload" type="button">Télécharger</button>
 </div>
 <div class="backupEmailRow">
 <label class="backupEmailField" for="backupEmail">
 <span>E-mail (facultatif)</span>
 <input id="backupEmail" placeholder="Ex. moi@domaine.com" type="email"/>
 </label>
-<button class="backupBtn gray backupEmailBtn" id="btnBackupEmail" type="button">Préparer un e-mail</button>
+<button class="winBtn gray backupEmailBtn" id="btnBackupEmail" type="button">Préparer un e-mail</button>
 </div>
 </section>
 <section class="backupSection backupSection--import">
 <h4 class="backupSectionTitle">Restaurer</h4>
-<p class="backupSectionHint">Charge un fichier de sauvegarde, choisis le mode, puis touche Appliquer.</p>
+<p class="winHint">Charge un fichier de sauvegarde, choisis le mode, puis touche Appliquer.</p>
 <input accept=".json,application/json" class="hidden" id="backupFileInput" type="file"/>
 <div class="backupActionRail">
-<button class="backupBtn green" id="btnBackupLoadFile" type="button">Charger fichier</button>
-<button class="backupBtn gray" id="btnIngJsonValidate" type="button">Valider</button>
+<button class="winBtn green" id="btnBackupLoadFile" type="button">Charger fichier</button>
+<button class="winBtn gray" id="btnIngJsonValidate" type="button">Valider</button>
 </div>
 <div class="importModeBox">
 <!-- Radios (source of truth) -->
@@ -1345,8 +1346,8 @@ miel: 10 g" rows="6"></textarea>
 <input class="hidden" id="ingImportModeMerge" name="ingImportMode" type="radio" value="merge"/>
 <!-- Boutons visibles -->
 <div aria-label="Mode d'import" class="backupModeBtns" role="group">
-<button aria-pressed="true" class="backupBtn green" id="btnModeReplace" type="button">Remplacer</button>
-<button aria-pressed="false" class="backupBtn gray" id="btnModeMerge" type="button">Fusionner</button>
+<button aria-pressed="true" class="winBtn green" id="btnModeReplace" type="button">Remplacer</button>
+<button aria-pressed="false" class="winBtn gray" id="btnModeMerge" type="button">Fusionner</button>
 </div>
 <p class="backupModeHelp"><b>Remplacer</b> écrase la bibliothèque de cet appareil. <b>Fusionner</b> ajoute les éléments du fichier et met à jour ceux qui portent le même nom.</p>
 </div>
@@ -1355,16 +1356,16 @@ miel: 10 g" rows="6"></textarea>
 <h4 class="backupSectionTitle">Contenu du fichier (JSON)</h4>
 <textarea aria-label="Contenu de la sauvegarde, au format JSON" class="backupJsonBox" id="ingJsonBox" placeholder="La sauvegarde exportée ou chargée apparaît ici. Tu peux aussi en coller une."></textarea>
 <div class="backupActionRail">
-<button class="backupBtn gray" id="btnIngJsonTemplate" type="button">Modèle</button>
-<button class="backupBtn gray" id="btnIngJsonCopyTemplate" type="button">Copier modèle</button>
+<button class="winBtn gray" id="btnIngJsonTemplate" type="button">Modèle</button>
+<button class="winBtn gray" id="btnIngJsonCopyTemplate" type="button">Copier modèle</button>
 </div>
 <p class="backupLead">Les catégories personnalisées des recettes sont exportées avec leur nom et leur couleur. Une sauvegarde antérieure à la v18.1.10 ne contient que leur identifiant ; un paquet de cartes aussi.</p>
 </section>
 </div>
-<div class="backupStatus" id="ingJsonModalStatus" role="status"></div>
-<div class="backupFoot">
-<button class="backupBtn gray" id="btnIngJsonClose" type="button">Fermer</button>
-<button class="backupBtn green" disabled="" id="btnIngJsonApply" type="button">Appliquer</button>
+<div class="winStatus" id="ingJsonModalStatus" role="status"></div>
+<div class="winFoot">
+<button class="winBtn gray" id="btnIngJsonClose" type="button">Fermer</button>
+<button class="winBtn green" disabled="" id="btnIngJsonApply" type="button">Appliquer</button>
 </div>
 </div>
 </div><div aria-hidden="true" class="createOverlay hidden" id="exchangeShareOverlay">
@@ -1440,32 +1441,27 @@ miel: 10 g" rows="6"></textarea>
 </div>
 </div>
 </div>
-</div><div aria-hidden="true" class="createOverlay hidden" id="archiveOverlay">
-<div aria-label="Archiver des ingrédients dans un fichier" aria-modal="true" class="createModal exchangeModal archiveModal" id="archiveModal" role="dialog">
-<div class="createTop exchangeTop">
-<button class="modalIconBtn" id="btnArchiveBack" title="Retour" type="button">←</button>
-<h3 class="ctitle exchangeTitle">Archiver dans un fichier</h3>
-<button class="modalIconBtn" id="btnArchiveClose" title="Fermer" type="button">✕</button>
+</div><div aria-hidden="true" class="hidden" id="archiveOverlay">
+<div aria-label="Archiver des ingrédients dans un fichier" aria-modal="true" class="winBox" id="archiveModal" role="dialog">
+<div class="winTop">
+<button class="winIcon" id="btnArchiveBack" title="Retour" type="button">←</button>
+<h3 class="winTitle">Archiver des ingrédients</h3>
+<button aria-label="Fermer" class="winIcon" id="btnArchiveClose" title="Fermer" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div class="createBody exchangeBody archiveBody">
-<div class="createHint exchangeLead">
-<b>Libère de la place sans rien perdre.</b>
-<span>Les ingrédients choisis sont enregistrés dans un fichier, puis retirés de l’app. Pour les récupérer : Échanges → « Importer un fichier ». Un ingrédient utilisé dans une recette ou un menu ne peut pas être archivé.</span>
-</div>
+<div class="winBody">
+<p class="winHint">Les ingrédients choisis sont enregistrés dans un fichier, puis retirés de l’app. Pour les récupérer : Échanges → « Importer un fichier ». Un ingrédient utilisé dans une recette ou un menu ne peut pas être archivé.</p>
 <div class="archiveStorage" id="archiveStorage" aria-live="polite"></div>
 <div class="archiveFilters">
-<input id="archiveSearch" type="search" placeholder="Rechercher un ingrédient" autocomplete="off"/>
+<input aria-label="Rechercher un ingrédient" id="archiveSearch" type="search" placeholder="Rechercher…" autocomplete="off"/>
 <select id="archiveCategory" aria-label="Catégorie"></select>
-<button class="pillBtn gray" id="btnArchiveSelectVisible" type="button">Tout cocher (liste affichée)</button>
+<button class="winBtn gray" id="btnArchiveSelectVisible" type="button">Tout cocher (liste affichée)</button>
 </div>
 <div class="archiveList" id="archiveList" role="list"></div>
-<div class="archiveFooter">
-<div class="archiveSummary" id="archiveSummary" aria-live="polite"></div>
-<div class="archiveActions">
-<button class="pillBtn green" id="btnArchiveDownload" type="button" disabled="">1. Télécharger l’archive</button>
-<button class="pillBtn gray" id="btnArchiveRemove" type="button" disabled="">2. Retirer de l’app</button>
 </div>
-</div>
+<div class="winStatus" id="archiveSummary" aria-live="polite"></div>
+<div class="winFoot">
+<button class="winBtn green" id="btnArchiveDownload" type="button" disabled="">1. Télécharger</button>
+<button class="winBtn gray" id="btnArchiveRemove" type="button" disabled="">2. Retirer de l’app</button>
 </div>
 </div>
 </div><div aria-hidden="true" class="createOverlay hidden" id="exportOverlay">
@@ -1557,7 +1553,7 @@ miel: 10 g" rows="6"></textarea>
 <script type="text/x-nutriapp" src="assets/js/core/04-data-contracts-and-state.js?v=18.1.12"></script>
 <script type="text/x-nutriapp" src="assets/js/core/05-navigation-and-overlays.js?v=18.1.4"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/app/01-filters-shell.js"></script>
-<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js?v=19.6.2"></script>
+<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js?v=19.6.3"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/01-create-modal-and-categories.js"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1"></script>
@@ -1590,6 +1586,6 @@ miel: 10 g" rows="6"></textarea>
 <script type="text/x-nutriapp" src="assets/js/studio/05-page-recettes.js?v=19.5.0"></script>
 <script type="text/x-nutriapp" src="assets/js/studio/06-fenetres-creation.js?v=19.6.1"></script>
 <script type="text/x-nutriapp" src="assets/js/studio/07-page-menus.js?v=19.6.1"></script>
-<script type="text/x-nutriapp" src="assets/js/studio/08-page-echanges.js?v=19.4.2"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/08-page-echanges.js?v=19.6.3"></script>
 </div></body>
 </html>

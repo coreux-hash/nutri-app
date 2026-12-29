@@ -1,6 +1,6 @@
-/* v17.2 — fenêtre « Archiver dans un fichier » (même habillage que Recevoir des cartes).
+/* v19.6.3 — « Archiver des ingrédients » a quitté cette feuille pour studio/document.css ; il reste « Exporter des cartes ».
    v18.1 — habillage partagé avec « Exporter des cartes » (#exportOverlay). */
-:is(#archiveOverlay,#exportOverlay) .exchangeModal{
+#exportOverlay .exchangeModal{
   width:min(860px,100%) !important;
   max-height:calc(100dvh - 36px) !important;
   display:flex !important;
@@ -11,19 +11,19 @@
   background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(250,248,242,.98)) !important;
   box-shadow:0 26px 70px rgba(19,37,28,.30) !important;
 }
-:is(#archiveOverlay,#exportOverlay) .exchangeTop{
+#exportOverlay .exchangeTop{
   flex:0 0 auto !important;
   min-height:76px;
   padding:14px 18px !important;
   border-bottom:1px solid rgba(31,42,36,.08) !important;
   background:rgba(255,255,255,.66) !important;
 }
-:is(#archiveOverlay,#exportOverlay) .exchangeTitle{
+#exportOverlay .exchangeTitle{
   color:var(--g900) !important;
   font-size:clamp(22px,3vw,32px) !important;
   line-height:1.05 !important;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveBody{
+#exportOverlay .archiveBody{
   flex:1 1 auto !important;
   min-height:0 !important;
   max-height:none !important;
@@ -35,14 +35,14 @@
   overflow-y:auto !important;
   overscroll-behavior-y:contain !important;
 }
-:is(#archiveOverlay,#exportOverlay) .exchangeLead{
+#exportOverlay .exchangeLead{
   display:grid; gap:4px; margin:0 !important;
   padding:14px 16px !important;
   border-radius:20px !important;
   border:1px solid rgba(30,78,51,.10) !important;
   background:rgba(232,240,233,.7) !important;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveStorage{
+#exportOverlay .archiveStorage{
   display:grid; gap:2px;
   padding:10px 14px;
   border-radius:16px;
@@ -50,14 +50,14 @@
   border:1px solid rgba(243,194,71,.35);
   font-size:13px;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveStorage span{ color:#5d564b; }
-:is(#archiveOverlay,#exportOverlay) .archiveFilters{
+#exportOverlay .archiveStorage span{ color:#5d564b; }
+#exportOverlay .archiveFilters{
   display:grid;
   grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;
   gap:8px;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveFilters input,
-:is(#archiveOverlay,#exportOverlay) .archiveFilters select{
+#exportOverlay .archiveFilters input,
+#exportOverlay .archiveFilters select{
   min-height:44px; width:100%;
   border-radius:999px;
   border:1px solid rgba(31,42,36,.14);
@@ -65,11 +65,11 @@
   background:#fff;
   font:inherit;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveFilters .pillBtn{ min-height:44px; border-radius:999px; white-space:nowrap; }
-:is(#archiveOverlay,#exportOverlay) .archiveList{
+#exportOverlay .archiveFilters .pillBtn{ min-height:44px; border-radius:999px; white-space:nowrap; }
+#exportOverlay .archiveList{
   display:grid; gap:6px;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveRow{
+#exportOverlay .archiveRow{
   display:grid;
   grid-template-columns:auto 40px minmax(0,1fr);
   align-items:center;
@@ -80,21 +80,21 @@
   background:rgba(255,255,255,.8);
   cursor:pointer;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveRow input{ width:20px; height:20px; accent-color:var(--g800, #2B6542); }
-:is(#archiveOverlay,#exportOverlay) .archiveRow.is-checked{ border-color:rgba(43,101,66,.45); background:rgba(232,240,233,.9); }
-:is(#archiveOverlay,#exportOverlay) .archiveRow.is-locked{ opacity:.55; cursor:not-allowed; }
-:is(#archiveOverlay,#exportOverlay) .archiveThumb{
+#exportOverlay .archiveRow input{ width:20px; height:20px; accent-color:var(--g800, #2B6542); }
+#exportOverlay .archiveRow.is-checked{ border-color:rgba(43,101,66,.45); background:rgba(232,240,233,.9); }
+#exportOverlay .archiveRow.is-locked{ opacity:.55; cursor:not-allowed; }
+#exportOverlay .archiveThumb{
   width:40px; height:40px; border-radius:10px;
   object-fit:contain; background:#fff;
   border:1px solid rgba(31,42,36,.08);
   display:block;
 }
-:is(#archiveOverlay,#exportOverlay) .archiveThumb--empty{ background:rgba(236,226,200,.6); }
-:is(#archiveOverlay,#exportOverlay) .archiveRowText{ display:grid; min-width:0; }
-:is(#archiveOverlay,#exportOverlay) .archiveRowText b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
-:is(#archiveOverlay,#exportOverlay) .archiveRowText small{ color:#6e665b; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-:is(#archiveOverlay,#exportOverlay) .archiveEmpty{ padding:18px; text-align:center; color:#6e665b; }
-:is(#archiveOverlay,#exportOverlay) .archiveFooter{
+#exportOverlay .archiveThumb--empty{ background:rgba(236,226,200,.6); }
+#exportOverlay .archiveRowText{ display:grid; min-width:0; }
+#exportOverlay .archiveRowText b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
+#exportOverlay .archiveRowText small{ color:#6e665b; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#exportOverlay .archiveEmpty{ padding:18px; text-align:center; color:#6e665b; }
+#exportOverlay .archiveFooter{
   position:sticky;
   bottom:-18px;
   z-index:3;
@@ -105,17 +105,17 @@
   border-top:1px solid rgba(31,42,36,.08);
   backdrop-filter:blur(6px);
 }
-:is(#archiveOverlay,#exportOverlay) .archiveSummary{ font-size:13px; font-weight:700; color:var(--g900, #1E4E33); }
-:is(#archiveOverlay,#exportOverlay) .archiveActions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-:is(#archiveOverlay,#exportOverlay) .archiveActions .pillBtn{ min-height:46px; border-radius:999px; justify-content:center; font-weight:900; width:100%; }
-:is(#archiveOverlay,#exportOverlay) .archiveActions .pillBtn:disabled{ opacity:.45; cursor:not-allowed; }
+#exportOverlay .archiveSummary{ font-size:13px; font-weight:700; color:var(--g900, #1E4E33); }
+#exportOverlay .archiveActions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#exportOverlay .archiveActions .pillBtn{ min-height:46px; border-radius:999px; justify-content:center; font-weight:900; width:100%; }
+#exportOverlay .archiveActions .pillBtn:disabled{ opacity:.45; cursor:not-allowed; }
 @media (max-width:699px){
-  :is(#archiveOverlay,#exportOverlay){ padding:0 !important; }
-  :is(#archiveOverlay,#exportOverlay) .exchangeModal{ width:100% !important; height:100dvh !important; max-height:none !important; border-radius:0 !important; }
-  :is(#archiveOverlay,#exportOverlay) .archiveBody{ padding:12px 12px calc(18px + env(safe-area-inset-bottom)) !important; }
-  :is(#archiveOverlay,#exportOverlay) .archiveFilters{ grid-template-columns:1fr 1fr; }
-  :is(#archiveOverlay,#exportOverlay) .archiveFilters input{ grid-column:1 / -1; }
-  :is(#archiveOverlay,#exportOverlay) .archiveFooter{
+  #exportOverlay{ padding:0 !important; }
+  #exportOverlay .exchangeModal{ width:100% !important; height:100dvh !important; max-height:none !important; border-radius:0 !important; }
+  #exportOverlay .archiveBody{ padding:12px 12px calc(18px + env(safe-area-inset-bottom)) !important; }
+  #exportOverlay .archiveFilters{ grid-template-columns:1fr 1fr; }
+  #exportOverlay .archiveFilters input{ grid-column:1 / -1; }
+  #exportOverlay .archiveFooter{
     bottom:calc(-18px - env(safe-area-inset-bottom));
     margin:0 -12px calc(-18px - env(safe-area-inset-bottom));
     padding:10px 12px calc(10px + env(safe-area-inset-bottom));

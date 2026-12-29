@@ -75,8 +75,8 @@ if(typeof window.byId!=="function"){ window.byId = function(id){ return document
       }
       const schema = String(parsed.value && parsed.value.meta && parsed.value.meta.schema || '');
       if(/^exchange\./.test(schema)){
-        renderReport({ counts:{ingredients:0,recipes:0,menus:0}, warnings:['Ce fichier est un paquet de cartes (' + schema + '), pas une sauvegarde complète. Il s’importe dans « Recevoir des cartes », sans rien écraser.'] }, 'Mauvaise fenêtre');
-        reportEl && reportEl.insertAdjacentHTML('beforeend', '<button class="pillBtn green backupToExchangeBtn" type="button" data-backup-to-exchange>Ouvrir dans « Recevoir des cartes »</button>');
+        renderReport({ counts:{ingredients:0,recipes:0,menus:0}, warnings:['Ce fichier est un paquet de cartes (' + schema + '), pas une sauvegarde complète. Il s’importe dans « Recevoir un paquet », sans rien écraser.'] }, 'Mauvaise fenêtre');
+        reportEl && reportEl.insertAdjacentHTML('beforeend', '<button class="pillBtn green backupToExchangeBtn" type="button" data-backup-to-exchange>Ouvrir dans « Recevoir un paquet »</button>');
         setStatus('Paquet de cartes détecté.');
         try{ reportEl && reportEl.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(_){}
         return null;
