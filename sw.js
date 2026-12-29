@@ -1,7 +1,7 @@
-// NutriApp v19.6.2. Une révision par livraison, un cache par périmètre.
+// NutriApp v19.6.3. Une révision par livraison, un cache par périmètre.
 // Incrémenter la révision pour chaque nouvelle version du contenu local.
 const PREFIX = 'nutriapp-shell:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + '19.6.2';
+const CACHE_NAME = PREFIX + '19.6.3';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -31,9 +31,9 @@ const FILES = [
   'assets/css/ui/recipes/06-recipe-mobile-polish.css',
   'assets/css/ui/shared/10-exchange-import-flow.css?v=18.1.2',
   'assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css',
-  'assets/css/ui/shared/11-archive-to-file.css?v=18.1.2',
+  'assets/css/ui/shared/11-archive-to-file.css?v=19.6.3',
   'assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2',
-  'assets/css/studio/document.css?v=19.6.2',
+  'assets/css/studio/document.css?v=19.6.3',
   'assets/css/studio/maquette-v1.8.css?v=19.0.0',
   'assets/css/studio/amendements-maquette.css?v=19.4.8',
   'assets/css/studio/ajouts.css?v=19.6.2',
@@ -45,7 +45,7 @@ const FILES = [
   'assets/js/core/04-data-contracts-and-state.js?v=18.1.12',
   'assets/js/core/05-navigation-and-overlays.js?v=18.1.4',
   'assets/js/ui/app/01-filters-shell.js',
-  'assets/js/core/02-modal-and-form-runtime.js?v=19.6.2',
+  'assets/js/core/02-modal-and-form-runtime.js?v=19.6.3',
   'assets/js/features/ingredients/01-create-modal-and-categories.js',
   'assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0',
   'assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1',
@@ -78,7 +78,7 @@ const FILES = [
   'assets/js/studio/05-page-recettes.js?v=19.5.0',
   'assets/js/studio/06-fenetres-creation.js?v=19.6.1',
   'assets/js/studio/07-page-menus.js?v=19.6.1',
-  'assets/js/studio/08-page-echanges.js?v=19.4.2',
+  'assets/js/studio/08-page-echanges.js?v=19.6.3',
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
 const shell = new Set(FILES.map(absolute));
