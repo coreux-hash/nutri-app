@@ -1,7 +1,7 @@
-// NutriApp v19.6.1. Une révision par livraison, un cache par périmètre.
+// NutriApp v19.6.2. Une révision par livraison, un cache par périmètre.
 // Incrémenter la révision pour chaque nouvelle version du contenu local.
 const PREFIX = 'nutriapp-shell:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + '19.6.1';
+const CACHE_NAME = PREFIX + '19.6.2';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -26,17 +26,17 @@ const FILES = [
   'assets/css/ui/shared/06-unified-kpi-and-tokens.css',
   'assets/css/ui/shared/07-card-requalified.css',
   'assets/css/ui/shared/08-card-skin-04-fenetre-index.css',
-  'assets/css/ui/shared/09-responsive-cousin-fix.css?v=18.1.4',
+  'assets/css/ui/shared/09-responsive-cousin-fix.css?v=19.6.2',
   'assets/css/ui/ingredients/05-ingredient-detail-polish.css',
   'assets/css/ui/recipes/06-recipe-mobile-polish.css',
   'assets/css/ui/shared/10-exchange-import-flow.css?v=18.1.2',
   'assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css',
   'assets/css/ui/shared/11-archive-to-file.css?v=18.1.2',
   'assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2',
-  'assets/css/studio/document.css?v=19.4.0',
+  'assets/css/studio/document.css?v=19.6.2',
   'assets/css/studio/maquette-v1.8.css?v=19.0.0',
   'assets/css/studio/amendements-maquette.css?v=19.4.8',
-  'assets/css/studio/ajouts.css?v=19.6.1',
+  'assets/css/studio/ajouts.css?v=19.6.2',
   'assets/fonts/manrope-400.ttf',
   'assets/fonts/manrope-700.ttf',
   'assets/js/core/00-image-store.js?v=18.1.9',
@@ -45,7 +45,7 @@ const FILES = [
   'assets/js/core/04-data-contracts-and-state.js?v=18.1.12',
   'assets/js/core/05-navigation-and-overlays.js?v=18.1.4',
   'assets/js/ui/app/01-filters-shell.js',
-  'assets/js/core/02-modal-and-form-runtime.js?v=18.1.12',
+  'assets/js/core/02-modal-and-form-runtime.js?v=19.6.2',
   'assets/js/features/ingredients/01-create-modal-and-categories.js',
   'assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0',
   'assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1',
@@ -71,9 +71,9 @@ const FILES = [
   'assets/js/features/shared/02-card-exchange.js?v=19.4.0',
   'assets/js/features/shared/03-archive-to-file.js?v=18.1.2',
   'assets/js/features/shared/04-export-selection.js?v=18.1.2',
-  'assets/js/studio/02-adaptation.js?v=19.6.1',
-  'assets/js/studio/01-rendu.js?v=19.6.1',
-  'assets/js/studio/03-coque.js?v=19.6.1',
+  'assets/js/studio/02-adaptation.js?v=19.6.2',
+  'assets/js/studio/01-rendu.js?v=19.6.2',
+  'assets/js/studio/03-coque.js?v=19.6.2',
   'assets/js/studio/04-page-ingredients.js?v=19.5.0',
   'assets/js/studio/05-page-recettes.js?v=19.5.0',
   'assets/js/studio/06-fenetres-creation.js?v=19.6.1',

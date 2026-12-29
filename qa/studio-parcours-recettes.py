@@ -242,18 +242,18 @@ with sync_playwright() as p:
         S('[data-f="name"]').fill('Salade tomate avocat'); S('[data-f="parts"]').fill('0'); S('[data-a="xnextstep"]').click(); pg.wait_for_timeout(200); e = ed()
         S('[data-f="parts"]').fill('3')
         rec(tag, 'R51 nombre de parts contrôlé (1 à 999)', 'entre 1 et 999' in e['avert'], e['avert'])
-        block = [S('.catnew').count(), S('.catnew input[type=color]').count()]   # v19.6.1 : nuancier du navigateur à la place des 12 pastilles
+        block = [S('.catnew').count(), S('.catnew .colorwell').count()]   # v19.6.2 : carré qui ouvre les curseurs de NutriApp
         S('[data-f="categoryId"]').select_option('soupes'); pg.wait_for_timeout(200); hidden = S('.catnew').count()
         S('[data-f="categoryId"]').select_option('autre'); pg.wait_for_timeout(200)
         fits = pg.evaluate("()=>{const r=[...NutriStudio.dlg.querySelectorAll('.catnew label, .catnew [data-a=wnewcat], .catnew .colorwell')].map(e=>e.getBoundingClientRect());return r.every((a,i)=>r.every((b,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}")
         S('#newcat').fill('Plats du soir')
-        # Le nuancier du système ne s'ouvre pas sans affichage : la couleur est posée sur le champ, avec l'événement que le nuancier émet.
-        picked = pg.evaluate("()=>{const c=NutriStudio.dlg.querySelector('#newcatcolor');c.value='#4e8b43';c.dispatchEvent(new Event('input',{bubbles:true}));return c.value}")
+        S('.catnew .colorwell').click(); pg.wait_for_timeout(150); S('[data-tune="hex"]').fill('#4e8b43')
+        picked = S('#newcatcolor').input_value()
         pg.wait_for_timeout(100)
         if vp[0] in (1460, 390): pg.screenshot(path=str(OUT / f'parcours-recettes-{vp[0]}-fenetre-categorie.png'))
         S('[data-a="wnewcat"]').click(); pg.wait_for_timeout(250); e = ed()
         made_cat = pg.evaluate("()=>CategoryDomain.getCustomRecipeCategories().map(c=>[c.id,c.label,c.color])")
-        rec(tag, 'R52 nouvelle catégorie : champ et carré de couleur (nuancier du navigateur) montrés seulement si « Autre » est choisi, sans superposition', block == [1, 1] and hidden == 0 and fits and picked == '#4e8b43', f"{block} caché={hidden} sans superposition={fits} {picked}")
+        rec(tag, 'R52 nouvelle catégorie : champ et carré de couleur (curseurs de NutriApp) montrés seulement si « Autre » est choisi, sans superposition', block == [1, 1] and hidden == 0 and fits and picked == '#4E8B43', f"{block} caché={hidden} sans superposition={fits} {picked}")
         rec(tag, 'R52b catégorie créée par l’application avec la couleur choisie, sélectionnée ; le champ se referme', made_cat == [['user_plats_du_soir', 'Plats du soir', '#4E8B43']] and e['cat'] == 'user_plats_du_soir' and S('[data-a="wdelcat"]').count() == 1 and S('.catnew').count() == 0, made_cat)
         S('[data-a="xnextstep"]').click(); pg.wait_for_timeout(200); S('[data-f="prep"]').fill('Mélanger.'); S('[data-a="xnextstep"]').click(); pg.wait_for_timeout(200)
         S('[data-a="xsave"]').click(); pg.wait_for_timeout(300); e = ed()

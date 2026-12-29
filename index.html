@@ -31,17 +31,17 @@
 <link href="assets/css/ui/shared/07-card-requalified.css" rel="stylesheet"/>
 <!-- Variante Top Trumps active. Remplacer 03 par 01 ou 02 pour tester une autre direction. -->
 <link href="assets/css/ui/shared/08-card-skin-04-fenetre-index.css" rel="stylesheet"/>
-<link href="assets/css/ui/shared/09-responsive-cousin-fix.css?v=18.1.4" rel="stylesheet"/>
+<link href="assets/css/ui/shared/09-responsive-cousin-fix.css?v=19.6.2" rel="stylesheet"/>
 <link href="assets/css/ui/ingredients/05-ingredient-detail-polish.css" rel="stylesheet"/>
 <link href="assets/css/ui/recipes/06-recipe-mobile-polish.css" rel="stylesheet"/>
 <link href="assets/css/ui/shared/10-exchange-import-flow.css?v=18.1.2" rel="stylesheet"/>
 <link href="assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css" rel="stylesheet"/>
 <link href="assets/css/ui/shared/11-archive-to-file.css?v=18.1.2" rel="stylesheet"/>
 <link href="assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2" rel="stylesheet"/>
-<link href="assets/css/studio/document.css?v=19.4.0" rel="stylesheet"/>
+<link href="assets/css/studio/document.css?v=19.6.2" rel="stylesheet"/>
 <link href="assets/css/studio/maquette-v1.8.css?v=19.0.0" rel="preload" as="style"/>
 <link href="assets/css/studio/amendements-maquette.css?v=19.4.8" rel="preload" as="style"/>
-<link href="assets/css/studio/ajouts.css?v=19.6.1" rel="preload" as="style"/>
+<link href="assets/css/studio/ajouts.css?v=19.6.2" rel="preload" as="style"/>
 <link href="assets/fonts/manrope-400.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
 <link href="assets/fonts/manrope-700.ttf" rel="preload" as="font" type="font/ttf" crossorigin=""/>
 </head>
@@ -1307,70 +1307,64 @@ miel: 10 g" rows="6"></textarea>
 </div>
 </div>
 </div>
-</div><div aria-hidden="true" class="createOverlay hidden" id="backupOverlay">
-<div aria-label="Sauvegarde JSON" aria-modal="true" class="createModal backupModal" id="backupModal" role="dialog">
-<div class="createTop backupTop">
-<button class="modalIconBtn" id="btnBackupBack" title="Retour" type="button">←</button>
-<h3 class="ctitle backupTitle">Sauvegarde JSON</h3>
-<button class="modalIconBtn" id="btnBackupClose" title="Fermer" type="button">✕</button>
+</div><div aria-hidden="true" class="backupWindow hidden" id="backupOverlay">
+<div aria-label="Sauvegarde complète" aria-modal="true" class="backupModal" id="backupModal" role="dialog">
+<div class="backupTop">
+<button class="backupIcon" id="btnBackupBack" title="Retour" type="button">←</button>
+<h3 class="backupTitle">Sauvegarde complète</h3>
+<button aria-label="Fermer" class="backupIcon" id="btnBackupClose" title="Fermer" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div class="createBody backupBody">
-<div class="createHint backupLead">
-<b>Sauvegarde de la bibliothèque NutriApp.</b>
-<span>Exporte ou réimporte les ingrédients, recettes et menus dans un JSON local. Les catégories personnalisées des recettes sont exportées avec leur nom et leur couleur. Une sauvegarde antérieure à la v18.1.10 ne contient que leur identifiant ; un paquet de cartes aussi.</span>
-</div>
-<div class="bigTitle backupSectionTitle">Exporter</div>
-<div class="dashed backupSection backupSection--export">
-<div class="backupSectionContent">
-<div class="subtle backupSectionHint">Template = exemple de structure au format actuel. Export = JSON réel depuis le stockage local. Télécharger crée un fichier de sauvegarde réutilisable.</div>
-<div class="inlineActions backupActionRail">
-<button class="pillBtn gray" id="btnIngJsonTemplate" type="button">Template</button>
-<button class="pillBtn gray" id="btnIngJsonCopyTemplate" type="button">Copier template</button>
-<button class="pillBtn green" id="btnIngJsonExport" type="button">Exporter</button>
-<button class="pillBtn gray" id="btnIngJsonDownload" type="button">Télécharger</button>
-</div>
-<textarea class="big backupJsonBox" id="ingJsonBox" placeholder="Le JSON NutriApp apparaîtra ici (export) ou colle ici un JSON (import)"></textarea>
+<div class="backupBody">
 <div class="backupReport hidden" id="backupReport" aria-live="polite"></div>
-<div class="formRow backupEmailRow">
+<section class="backupSection backupSection--export">
+<h4 class="backupSectionTitle">Sauvegarder</h4>
+<p class="backupSectionHint">Exporter prépare la sauvegarde de toute la bibliothèque. Télécharger l’enregistre dans un fichier.</p>
+<div class="backupActionRail">
+<button class="backupBtn green" id="btnIngJsonExport" type="button">Exporter</button>
+<button class="backupBtn gray" id="btnIngJsonDownload" type="button">Télécharger</button>
+</div>
+<div class="backupEmailRow">
 <label class="backupEmailField" for="backupEmail">
-<span>Email</span>
-<input id="backupEmail" placeholder="Email (optionnel) : ex. moi@domaine.com" type="email"/>
+<span>E-mail (facultatif)</span>
+<input id="backupEmail" placeholder="Ex. moi@domaine.com" type="email"/>
 </label>
-<button class="pillBtn gray backupEmailBtn" id="btnBackupEmail" type="button">Préparer un email</button>
+<button class="backupBtn gray backupEmailBtn" id="btnBackupEmail" type="button">Préparer un e-mail</button>
 </div>
-<div class="subtle backupStatus" id="ingJsonModalStatus"></div>
+</section>
+<section class="backupSection backupSection--import">
+<h4 class="backupSectionTitle">Restaurer</h4>
+<p class="backupSectionHint">Charge un fichier de sauvegarde, choisis le mode, puis touche Appliquer.</p>
+<input accept=".json,application/json" class="hidden" id="backupFileInput" type="file"/>
+<div class="backupActionRail">
+<button class="backupBtn green" id="btnBackupLoadFile" type="button">Charger fichier</button>
+<button class="backupBtn gray" id="btnIngJsonValidate" type="button">Valider</button>
 </div>
-</div>
-<div class="bigTitle backupSectionTitle">Importer</div>
-<div class="dashed backupSection backupSection--import">
-<div class="backupSectionContent">
-<div class="subtle backupSectionHint">Colle un JSON complet NutriApp ou charge un fichier de sauvegarde. Valide avant d’appliquer si tu veux contrôler le contenu.</div>
-<div class="formRow backupImportRow">
 <div class="importModeBox">
-<div class="subtle backupModeTitle">Mode d’import</div>
 <!-- Radios (source of truth) -->
 <input checked="" class="hidden" id="ingImportModeReplace" name="ingImportMode" type="radio" value="replace"/>
 <input class="hidden" id="ingImportModeMerge" name="ingImportMode" type="radio" value="merge"/>
 <!-- Boutons visibles -->
-<div aria-label="Mode d'import" class="modeBtns backupModeBtns" role="group">
-<button aria-pressed="true" class="pillBtn green" id="btnModeReplace" type="button">Remplacer</button>
-<button aria-pressed="false" class="pillBtn gray" id="btnModeMerge" type="button">Fusionner</button>
+<div aria-label="Mode d'import" class="backupModeBtns" role="group">
+<button aria-pressed="true" class="backupBtn green" id="btnModeReplace" type="button">Remplacer</button>
+<button aria-pressed="false" class="backupBtn gray" id="btnModeMerge" type="button">Fusionner</button>
 </div>
-<div class="subtle backupModeHelp">
-<b>Remplacer</b> = écrase la bibliothèque.<br/>
-<b>Fusionner</b> = ajoute / met à jour selon <b>la règle “nom unique”</b> (Politique A).
-    </div>
+<p class="backupModeHelp"><b>Remplacer</b> écrase la bibliothèque de cet appareil. <b>Fusionner</b> ajoute les éléments du fichier et met à jour ceux qui portent le même nom.</p>
 </div>
+</section>
+<section class="backupSection backupSection--json">
+<h4 class="backupSectionTitle">Contenu du fichier (JSON)</h4>
+<textarea aria-label="Contenu de la sauvegarde, au format JSON" class="backupJsonBox" id="ingJsonBox" placeholder="La sauvegarde exportée ou chargée apparaît ici. Tu peux aussi en coller une."></textarea>
+<div class="backupActionRail">
+<button class="backupBtn gray" id="btnIngJsonTemplate" type="button">Modèle</button>
+<button class="backupBtn gray" id="btnIngJsonCopyTemplate" type="button">Copier modèle</button>
 </div>
-<div class="inlineActions backupActionRail backupActionRail--footer">
-<input accept=".json,application/json" class="hidden" id="backupFileInput" type="file"/>
-<button class="pillBtn gray" id="btnBackupLoadFile" type="button">Charger fichier</button>
-<button class="pillBtn gray" id="btnIngJsonValidate" type="button">Valider</button>
-<button class="pillBtn green" disabled="" id="btnIngJsonApply" type="button">Appliquer</button>
-<button class="pillBtn gray" id="btnIngJsonClose" type="button">Fermer</button>
+<p class="backupLead">Les catégories personnalisées des recettes sont exportées avec leur nom et leur couleur. Une sauvegarde antérieure à la v18.1.10 ne contient que leur identifiant ; un paquet de cartes aussi.</p>
+</section>
 </div>
-</div>
-</div>
+<div class="backupStatus" id="ingJsonModalStatus" role="status"></div>
+<div class="backupFoot">
+<button class="backupBtn gray" id="btnIngJsonClose" type="button">Fermer</button>
+<button class="backupBtn green" disabled="" id="btnIngJsonApply" type="button">Appliquer</button>
 </div>
 </div>
 </div><div aria-hidden="true" class="createOverlay hidden" id="exchangeShareOverlay">
@@ -1563,7 +1557,7 @@ miel: 10 g" rows="6"></textarea>
 <script type="text/x-nutriapp" src="assets/js/core/04-data-contracts-and-state.js?v=18.1.12"></script>
 <script type="text/x-nutriapp" src="assets/js/core/05-navigation-and-overlays.js?v=18.1.4"></script>
 <script type="text/x-nutriapp" src="assets/js/ui/app/01-filters-shell.js"></script>
-<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js?v=18.1.12"></script>
+<script type="text/x-nutriapp" src="assets/js/core/02-modal-and-form-runtime.js?v=19.6.2"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/01-create-modal-and-categories.js"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0"></script>
 <script type="text/x-nutriapp" src="assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1"></script>
@@ -1589,9 +1583,9 @@ miel: 10 g" rows="6"></textarea>
 <script type="text/x-nutriapp" src="assets/js/features/shared/02-card-exchange.js?v=19.4.0"></script>
 <script type="text/x-nutriapp" src="assets/js/features/shared/03-archive-to-file.js?v=18.1.2"></script>
 <script type="text/x-nutriapp" src="assets/js/features/shared/04-export-selection.js?v=18.1.2"></script>
-<script type="text/x-nutriapp" src="assets/js/studio/02-adaptation.js?v=19.6.1"></script>
-<script type="text/x-nutriapp" src="assets/js/studio/01-rendu.js?v=19.6.1"></script>
-<script type="text/x-nutriapp" src="assets/js/studio/03-coque.js?v=19.6.1"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/02-adaptation.js?v=19.6.2"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/01-rendu.js?v=19.6.2"></script>
+<script type="text/x-nutriapp" src="assets/js/studio/03-coque.js?v=19.6.2"></script>
 <script type="text/x-nutriapp" src="assets/js/studio/04-page-ingredients.js?v=19.5.0"></script>
 <script type="text/x-nutriapp" src="assets/js/studio/05-page-recettes.js?v=19.5.0"></script>
 <script type="text/x-nutriapp" src="assets/js/studio/06-fenetres-creation.js?v=19.6.1"></script>

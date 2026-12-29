@@ -26,9 +26,9 @@ test('module de contrats chargé avant les modules de données', () => {
   assert.ok(contract < html.indexOf('assets/js/features/shared/02-card-exchange.js'));
 });
 
-test('manifest inchangé et empreinte du service worker v19.6.1', () => {
+test('manifest inchangé et empreinte du service worker v19.6.2', () => {
   assert.equal(sha256('manifest.webmanifest'), 'f415077b0d426cdb16f2e9df7b185f23f08fba20622fd11fa58649afe27254a9');
-  assert.equal(sha256('sw.js'), '62c71e453867c795f03eb5d6adbf94f0df8c5d31ce9c05c1c081f39e1ff835a2');
+  assert.equal(sha256('sw.js'), '8131a6398fe3ce03f53b9d753929456733d56e06554a4b741952574afb1efceb');
 });
 
 test('le moteur nutritionnel n’est pas redéfini par le module d’état', () => {
