@@ -215,7 +215,7 @@
     const ids = bridge && typeof bridge.take === 'function' ? bridge.take() : [];
     parked = null;
     window.NutriAppNav?.navigate('recipes');
-    kind = 'r'; step = 2; busy = false; savedId = ''; resetPre();
+    kind = 'r'; step = 1; busy = false; savedId = ''; resetPre();
     draft = state.draft; origin = state.origin; dirty = state.dirty; fresh = state.fresh; after = state.after;
     const used = new Set(draft.rows.map(r => r.ingredientId).filter(Boolean)), byId = new Map(ingredients().map(it => [String(it.id), it]));
     let added = 0, replaced = false;
@@ -360,7 +360,7 @@
       if(!text) return status('Aucun texte reconnu. Essaie une photo plus nette.');
       if(draft.prep.trim() && !confirm('Remplacer la préparation actuelle par le texte lu sur la photo ?')) return status('Préparation conservée.');
       draft.prep = text; dirty = true; scanStatus = 'Lecture terminée. Relis le texte.';
-      if(step === 1) draw('[data-f="prep"]');
+      if(step === 2) draw('[data-f="prep"]');
     }catch(_){ if(active === draft) status('Lecture impossible. Vérifie la connexion.'); }
   }
 
@@ -480,12 +480,6 @@
           if(swap >= 0 && draft.rows[swap]){ row.qty = draft.rows[swap].qty || 100; draft.rows[swap] = row; swap = -1; }
           else draft.rows.push(row);
           dirty = true; $('#lookup').value = ''; paintRows(); warn(''); $('#lookup').focus();
-          return true;
-        }
-        case 'wqless': case 'wqmore': {
-          const row = draft.rows[index];
-          row.qty = AD.stepQuantity(row.qty, row.unit, a.name === 'wqmore' ? 1 : -1); dirty = true;
-          paintRows(); $('[data-a="' + a.name + ':' + index + '"]')?.focus();
           return true;
         }
         // Retour du propriétaire : recliquer sur le mode ouvert le referme.

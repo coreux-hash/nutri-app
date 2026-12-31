@@ -209,7 +209,7 @@
   }
 
   /* ===== v19.2.0 — fenêtres de création (maquette : frame, draw, field, photoField, unitsStep, prefillUI, picker, hits, rows, rsummary) ===== */
-  const STEPS = { i:['Identité', 'Unités', 'Macros'], r:['Identité', 'Préparation', 'Lignes'] };
+  const STEPS = { i:['Identité', 'Unités', 'Macros'], r:['Identité', 'Ingrédients', 'Préparation'] };
   const MACRO_LABELS = ['Calories (kcal)', 'Protéines (g)', 'Glucides (g)', 'Lipides (g)'];
   const FIELD_LABELS = { name:'Nom', categoryId:'Catégorie', kcal:'Calories (kcal)', p:'Protéines (g)', carbs:'Glucides (g)', fat:'Lipides (g)' };
   const UNIT_ROWS = [['ml', 'Millilitre'], ['piece', 'Pièce'], ['tbsp', 'C. à soupe'], ['tsp', 'C. à café']];
@@ -289,10 +289,8 @@
       + '<span class="eq" id="eq' + i + '">' + (r.unit !== 'g' && r.grams > 0 ? '= ' + fmt(r.grams) + ' g' : '') + '</span></div>'
       + (r.absent ? A('swap:' + i, 'Remplacer') : '')
       + action('rm:' + i, I('close'), 'icon bare', 'Retirer ' + r.name)
-      + '<div class="qty">' + A('qless:' + i, I('minus'), '', 'Réduire')
-      + '<input type="number" inputmode="decimal" min="0.01" step="any" max="99999" aria-label="Quantité de ' + E(r.name) + '" data-q="' + i + '" value="' + E(r.qty) + '">'
-      + '<select aria-label="Unité de ' + E(r.name) + '" data-u="' + i + '">' + r.units.map(u => '<option value="' + u + '" ' + (r.unit === u ? 'selected' : '') + '>' + ULAB[u] + '</option>').join('') + '</select>'
-      + A('qmore:' + i, I('plus'), '', 'Augmenter') + '</div></div>').join('')
+      + '<div class="qty"><input type="number" inputmode="decimal" min="0.01" step="any" max="99999" aria-label="Quantité de ' + E(r.name) + '" data-q="' + i + '" value="' + E(r.qty) + '">'
+      + '<select aria-label="Unité de ' + E(r.name) + '" data-u="' + i + '">' + r.units.map(u => '<option value="' + u + '" ' + (r.unit === u ? 'selected' : '') + '>' + ULAB[u] + '</option>').join('') + '</select></div></div>').join('')
       || '<p>Aucun ingrédient pour l’instant. Choisis dans la bibliothèque ou colle des lignes.</p>';
   }
   /* t : { parts, perPart:{kcal,p,carbs,fat}, totalKcal, weight, cooked:Boolean, per100:{…} } — valeurs calculées par l'application. */
@@ -329,14 +327,16 @@
         + '</div>' : '')
       + (o.customCategory ? '<div class="wide catdel">' + A('delcat', 'Supprimer la catégorie « ' + E(o.customCategory) + ' »', 'bare') + '</div>' : '')
       + field(d, 'tags', 'Mots-clés', true) + field(d, 'parts', 'Nombre de parts *', false, 'number') + field(d, 'prepTime', 'Durée', false, 'text', '20 min')
-      + field(d, 'cookedWeight', 'Poids total cuit en g (facultatif)', true, 'number') + photoField(o.preview, !!d.thumb) + '</div>';
-    if(o.step === 1) return '<div class="fields">' + field(d, 'prep', 'Préparation', true, 'area', 'Étapes, ordre, cuisson, astuces…')
-      // Hors maquette, décision du propriétaire : le scan de la préparation de l'application.
-      + '<div class="wide scanprep">' + A('scanprep', 'Scanner la préparation') + '<small id="scanstatus">' + E(o.scanStatus || 'La lecture de la photo demande une connexion.') + '</small><input id="prepfile" type="file" accept="image/*" capture="environment" hidden></div></div>';
+      + photoField(o.preview, !!d.thumb) + '</div>';
+    // v19.6.4, décision du propriétaire (31 décembre 2026) : ordre d'une recette — nom, ingrédients, préparation. Le poids cuit se connaît à la fin.
     // Décisions du propriétaire (27 et 28 décembre 2026) : le choix se fait par la page Ingrédients, comme en v18 ;
     // la recherche et la liste de la maquette sont retirées de l'écran (picker et hits restent dans ce fichier).
-    return prefill(o.pre, o.preOptions) + '<div class="libbtn">' + A('library', I('Collection') + 'Choisir dans la bibliothèque', 'primary') + '<small>Coche les ingrédients sur la page, puis reviens à la recette.</small></div>'
+    if(o.step === 1) return prefill(o.pre, o.preOptions) + '<div class="libbtn">' + A('library', I('Collection') + 'Choisir dans la bibliothèque', 'primary') + '<small>Coche les ingrédients sur la page, puis reviens à la recette.</small></div>'
       + '<div id="rows"></div><div id="summary"></div>';
+    return '<div class="fields">' + field(d, 'prep', 'Préparation', true, 'area', 'Étapes, ordre, cuisson, astuces…')
+      // Hors maquette, décision du propriétaire : le scan de la préparation de l'application.
+      + '<div class="wide scanprep">' + A('scanprep', 'Scanner la préparation') + '<small id="scanstatus">' + E(o.scanStatus || 'La lecture de la photo demande une connexion.') + '</small><input id="prepfile" type="file" accept="image/*" capture="environment" hidden></div>'
+      + field(d, 'cookedWeight', 'Poids total cuit en g (facultatif)', true, 'number') + '</div>';
   }
   function editorFrame(o){
     const title = (o.editing ? 'Modifier' : 'Créer') + (o.kind === 'r' ? ' une recette' : ' un ingrédient');
