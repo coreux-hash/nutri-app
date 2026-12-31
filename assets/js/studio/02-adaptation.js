@@ -284,12 +284,15 @@
       if(!text(draft.name).trim()) return 'Indique un nom.';
       const parts = parseNumber(draft.parts);
       if(!Number.isInteger(parts) || parts < 1 || parts > 999) return 'Indique un nombre entier de parts entre 1 et 999.';
-      const cooked = text(draft.cookedWeight).trim() === '' ? 0 : parseNumber(draft.cookedWeight);
-      if(!(cooked >= 0)) return 'Le poids cuit doit être positif.';
     }
-    if(stage === 2){
+    // v19.6.4 — étapes : 0 identité, 1 ingrédients, 2 préparation et poids cuit.
+    if(stage === 1){
       if(!draft.rows.length) return 'Ajoute au moins une ligne.';
       if(draft.rows.some(row => !(row.qty > 0 && row.qty <= 99999))) return 'Vérifie les quantités : chaque ligne doit avoir une quantité entre 0,01 et 99 999.';
+    }
+    if(stage === 2){
+      const cooked = text(draft.cookedWeight).trim() === '' ? 0 : parseNumber(draft.cookedWeight);
+      if(!(cooked >= 0)) return 'Le poids cuit doit être positif.';
     }
     return '';
   }

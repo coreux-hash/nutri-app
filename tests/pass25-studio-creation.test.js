@@ -75,14 +75,15 @@ test('recette : contrôles de saisie et décision « doublons acceptés avec un 
   d.name = 'Bol';
   ['0', '1,5', '1000', 'x', ''].forEach(v => { d.parts = v; assert.match(AD.checkRecipe(d, 0), /entre 1 et 999/, v); });
   d.parts = '6'; d.cookedWeight = '-2';
-  assert.equal(AD.checkRecipe(d, 0), 'Le poids cuit doit être positif.');
+  assert.equal(AD.checkRecipe(d, 2), 'Le poids cuit doit être positif.');
   d.cookedWeight = '';
   assert.equal(AD.checkRecipe(d, 0), '');
-  assert.equal(AD.checkRecipe(d, 2), 'Ajoute au moins une ligne.');
-  d.rows.push({ ingredientId:'a', ingredientName:'A', qty:0, unit:'g' });
-  assert.match(AD.checkRecipe(d, 2), /Vérifie les quantités/);
-  d.rows[0].qty = 0.5;
   assert.equal(AD.checkRecipe(d, 2), '');
+  assert.equal(AD.checkRecipe(d, 1), 'Ajoute au moins une ligne.');
+  d.rows.push({ ingredientId:'a', ingredientName:'A', qty:0, unit:'g' });
+  assert.match(AD.checkRecipe(d, 1), /Vérifie les quantités/);
+  d.rows[0].qty = 0.5;
+  assert.equal(AD.checkRecipe(d, 1), '');
   assert.equal(AD.uniqueName(' Bol ', ['Soupe']), 'Bol');
   assert.equal(AD.uniqueName('Bol', ['bol']), 'Bol (2)', 'casse ignorée');
   assert.equal(AD.uniqueName('Pâté', ['pate', 'Pâté (2)', 'PATE (3)']), 'Pâté (4)', 'accents ignorés, premier numéro libre');
@@ -143,10 +144,13 @@ test('fenêtre recette : champs, ajouts décidés par le propriétaire, lignes e
   assert.match(s0, /Mots-clés<input data-f="tags"/);
   assert.match(s0, /<label class="">Nombre de parts \*<input data-f="parts" type="number"[^>]*value="2"/);
   assert.match(s0, /<label class="">Durée<input data-f="prepTime" type="text" placeholder="20 min"/);
-  assert.match(s0, /Poids total cuit en g \(facultatif\)<input data-f="cookedWeight" type="number"/);
-  const s1 = R.editorFrame(Object.assign({ step:1 }, o));
+  // v19.6.4, décision du propriétaire (31 décembre 2026) : nom, ingrédients, préparation ; le poids cuit vient à la fin.
+  assert.match(s0, /1 · Identité.*2 · Ingrédients.*3 · Préparation/);
+  assert.doesNotMatch(s0, /cookedWeight/);
+  const s1 = R.editorFrame(Object.assign({ step:2 }, o));
   assert.match(s1, /<label class="wide">Préparation<textarea data-f="prep" placeholder="Étapes, ordre, cuisson, astuces…"><\/textarea><\/label><div class="wide scanprep"><button data-a="wscanprep"/);
-  const s2 = R.editorFrame(Object.assign({ step:2 }, o));
+  assert.match(s1, /Poids total cuit en g \(facultatif\)<input data-f="cookedWeight" type="number"/);
+  const s2 = R.editorFrame(Object.assign({ step:1 }, o));
   assert.match(s2, /Coller des lignes<\/button>/);
   assert.match(s2, /<div class="libbtn"><button data-a="wlibrary" class="primary" ><svg.*?<\/svg>Choisir dans la bibliothèque<\/button><small>[^<]*<\/small><\/div><div id="rows"><\/div><div id="summary"><\/div>/, 'choix par la page Ingrédients, système de la v18');
   assert.equal(/id="picker"|id="lookup"|class="hits"/.test(s2), false, 'v19.2.3 : ni recherche ni liste sous le bouton');
@@ -156,7 +160,8 @@ test('fenêtre recette : champs, ajouts décidés par le propriétaire, lignes e
     { name:'Œuf', categoryLabel:'Œufs', thumb:'', qty:2, unit:'piece', units:['g', 'piece'], grams:120, fresh:true, absent:false },
     { name:'Courge perdue', categoryLabel:'', thumb:'', qty:300, unit:'g', units:['g'], grams:0, fresh:false, absent:true, swap:false }]);
   assert.match(rows, /<div class="line rline"><span class="pic missing">.*?<\/span><div class="grow"><small>Œufs · <span class="flag new">Ajoutée<\/span><\/small><br><b>Œuf<\/b><span class="eq" id="eq0">= 120 g<\/span><\/div><button data-a="xrm:0" class="icon bare"/);
-  assert.match(rows, /<div class="qty"><button data-a="wqless:0"[^>]*>.*?<\/button><input type="number" inputmode="decimal" min="0\.01" step="any" max="99999" aria-label="Quantité de Œuf" data-q="0" value="2"><select aria-label="Unité de Œuf" data-u="0"><option value="g" >g<\/option><option value="piece" selected>pièce<\/option><\/select><button data-a="wqmore:0"/);
+  assert.match(rows, /<div class="qty"><input type="number" inputmode="decimal" min="0\.01" step="any" max="99999" aria-label="Quantité de Œuf" data-q="0" value="2"><select aria-label="Unité de Œuf" data-u="0"><option value="g" >g<\/option><option value="piece" selected>pièce<\/option><\/select><\/div>/);
+  assert.doesNotMatch(rows, /wqless|wqmore/);
   assert.match(rows, /<small><span class="flag bad">Source absente<\/span><\/small><br><b>Courge perdue<\/b><span class="eq" id="eq1"><\/span><\/div><button data-a="wswap:1" class="" >Remplacer<\/button>/);
   assert.match(R.photoBlank('leaf'), /^<span class="cover blank"><svg.*<\/svg>Sans photo<\/span>$/, 'v19.2.3 : même cadre vide pour l’ingrédient et la recette');
   assert.match(R.editorRows([]), /Aucun ingrédient pour l’instant/);
