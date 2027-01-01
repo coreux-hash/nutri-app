@@ -224,7 +224,7 @@ test('migration : écriture et suppression extraites sans changer la règle, ren
   assert.match(amend, /\.book\.menus\.dense \.flipcard \.erase\{order:1\}/);
   assert.equal(/min-height:204px|min-height:300px/.test(amend), false, 'hauteurs de la v19.3.1 remplacées');
   // v19.4.8 : colonnes de 340 px au moins, carte plafonnée à 480 px là où une seule colonne tient (501 à 723 px).
-  assert.match(amend, /\.book:not\(\.menus\):not\(\.dense\)\{grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,340px\),1fr\)\)\}/);
+  assert.match(amend, /\.book:not\(\.menus\):not\(\.dense\)\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,340px\),1fr\)\)\}/);
   assert.match(amend, /\.book\.dense\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,340px\),1fr\)\)\}/);
   assert.match(amend, /@media\(min-width:501px\) and \(max-width:723px\)\{\.book \.flipcard,\.grid\.compact \.flipcard\{width:100%;max-width:480px;justify-self:center\}\}/);
   const css = read('assets/css/studio/document.css');

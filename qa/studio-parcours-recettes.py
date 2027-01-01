@@ -99,7 +99,9 @@ with sync_playwright() as p:
         rec(tag, 'R06 nom long : une ligne, coupé par une ellipse, nom entier en info-bulle', any(f[1] and f[2] > 60 for f in fits) and all(f[0] for f in fits), fits)
         if vp[0] in (1460, 390): pg.screenshot(path=str(OUT / f'parcours-recettes-{vp[0]}-liste.png'))
 
-        S('#find').fill('express'); pg.wait_for_timeout(150); a1 = q()
+        cw = lambda: pg.evaluate("()=>[...NutriStudio.root.querySelectorAll('.book .flipcard')].map(c=>Math.round(c.getBoundingClientRect().width))")
+        w_all = cw(); S('#find').fill('express'); pg.wait_for_timeout(150); a1 = q(); w_one = cw()
+        rec(tag, 'R07b une seule carte : même largeur que dans une rangée pleine (v19.6.6)', len(w_one) == 1 and w_one[0] == w_all[0], f'{w_all} {w_one}')
         S('#find').fill('petit'); pg.wait_for_timeout(150); a2 = q()
         S('#find').fill('zzz'); pg.wait_for_timeout(150); a3 = q()
         rec(tag, 'R07 recherche : étiquette (« express »), catégorie (« petit »), aucun résultat', a1['noms'] == ['Salade tomate avocat'] and a1['compte'] == '1 recette sur 3' and len(a2['noms']) == 1 and 'Aucun résultat' in a3['vide'], f"{a1['compte']} / {a2['noms']} / {a3['vide'][:30]}")
