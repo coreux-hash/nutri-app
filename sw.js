@@ -1,7 +1,7 @@
-// NutriApp v19.9.1. Une révision par livraison, un cache par périmètre.
+// NutriApp v19.9.2. Une révision par livraison, un cache par périmètre.
 // Incrémenter la révision pour chaque nouvelle version du contenu local.
 const PREFIX = 'nutriapp-shell:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + '19.9.1';
+const CACHE_NAME = PREFIX + '19.9.2';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -73,11 +73,11 @@ const FILES = [
   'assets/js/features/shared/04-export-selection.js?v=18.1.2',
   'assets/js/studio/02-adaptation.js?v=19.8.0',
   'assets/js/studio/01-rendu.js?v=19.9.0',
-  'assets/js/studio/03-coque.js?v=19.9.1',
-  'assets/js/studio/04-page-ingredients.js?v=19.9.0',
-  'assets/js/studio/05-page-recettes.js?v=19.9.0',
-  'assets/js/studio/06-fenetres-creation.js?v=19.8.0',
-  'assets/js/studio/07-page-menus.js?v=19.9.1',
+  'assets/js/studio/03-coque.js?v=19.9.2',
+  'assets/js/studio/04-page-ingredients.js?v=19.9.2',
+  'assets/js/studio/05-page-recettes.js?v=19.9.2',
+  'assets/js/studio/06-fenetres-creation.js?v=19.9.2',
+  'assets/js/studio/07-page-menus.js?v=19.9.2',
   'assets/js/studio/08-page-echanges.js?v=19.6.3',
 ];
 const absolute = path => new URL(path, self.registration.scope).href;

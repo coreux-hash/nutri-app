@@ -253,10 +253,10 @@
     if(saved.error) return warn(saved.error);
     savedId = String(saved.id);
     // La fermeture remet la fenêtre à zéro : on retient avant ce qu'il faut pour la suite.
-    const page = S.pages.ingredients, shownId = savedId, standalone = !after;
+    const page = S.pages.ingredients, shownId = savedId, standalone = !after, edited = !!origin;
     S.closeDialog();
     say('Ingrédient enregistré');
-    if(standalone && S.getActivePage() === 'ingredients' && page && typeof page.showCard === 'function') page.showCard(shownId);
+    if(standalone && S.getActivePage() === 'ingredients' && page && typeof page.showCard === 'function') page.showCard(shownId, edited);
   }
   function saveRecipe(){
     const others = (NR.store.getRuntimeRecipes() || []).filter(r => r && String(r.id) !== origin).map(r => r.name);
@@ -272,10 +272,10 @@
     } finally { RE.editId = previous; }
     if(result && result.error) return warn(result.error);
     if(result !== true) return;              // lignes non résolues : l'utilisateur a renoncé
-    const page = S.pages.recipes, shownId = savedId, standalone = !after;
+    const page = S.pages.recipes, shownId = savedId, standalone = !after, edited = !!origin;
     S.closeDialog();
     say(name !== typed ? 'Recette enregistrée sous « ' + name + ' »' : 'Recette enregistrée');
-    if(standalone && S.getActivePage() === 'recipes' && page && typeof page.showCard === 'function') page.showCard(shownId);
+    if(standalone && S.getActivePage() === 'recipes' && page && typeof page.showCard === 'function') page.showCard(shownId, edited);
   }
 
   /* ----- photo : réduite jusqu'à tenir sous la limite de l'application (décision du propriétaire, 27 décembre 2026) ----- */

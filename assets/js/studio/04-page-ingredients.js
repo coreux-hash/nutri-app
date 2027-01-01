@@ -158,8 +158,24 @@
     flipped.add(keyOf(id));
     paintList();
     const node = cardNode(keyOf(id));
-    node?.scrollIntoView({ block:'center' });
+    S.bringCard(keyOf(id));
     node?.querySelector('.vbody')?.focus({ preventScroll:true });
+  }
+  /* v19.9.2, retour du propriétaire (1er janvier 2027) : enregistrer ne vide plus la recherche. Une carte modifiée revient au recto,
+     prête à cocher. Si elle ne répond plus aux filtres, ils restent et la page le dit. Une carte neuve hors filtres les vide, pour être vue. */
+  function reveal(id, edited){
+    build();
+    const seen = AD.filterSort(cards, state).some(card => String(card.id) === id), y = window.scrollY;
+    if(!seen && !edited) reset();
+    repaint();
+    if(!byId.has(id)) return;
+    if(!edited){ showCard(id); return; }
+    flipped.delete(keyOf(id));
+    paintList();
+    if(!seen){ window.scrollTo(0, y); say('Enregistré. Cette carte ne répond plus à tes filtres.', 4000); return; }
+    const node = S.cardNode(keyOf(id));
+    S.bringCard(keyOf(id));
+    (node?.querySelector('.pickbox input') || node?.querySelector('.front [data-a^="wflip"]'))?.focus({ preventScroll:true });
   }
   function syncPick(id){
     const node = cardNode(keyOf(id));
@@ -224,11 +240,10 @@
         case 'wcopy': {
           const before = new Set(byId.keys());
           if(!actions.duplicateIngredientById(id)) return true;
-          reset();
-          repaint();
+          build();
           const created = [...byId.keys()].find(other => !before.has(other));
           say('Copie créée');
-          if(created) showCard(created);
+          if(created) reveal(created, false); else repaint();
           return true;
         }
         case 'wdel': {
@@ -314,6 +329,6 @@
   const legacyGrid = document.getElementById('ingGrid');
   if(legacyGrid) legacyGrid.innerHTML = '';
   S.registerPage('ingredients', { show(){ repaint(); }, openRecord(id, back){ build(); openRecord(id, '', back); },
-    showCard(id){ reset(); repaint(); if(byId.has(id)) showCard(id); } });
+    showCard(id, edited){ reveal(String(id), !!edited); } });
   refresh();
 })();

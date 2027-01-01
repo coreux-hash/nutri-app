@@ -141,8 +141,25 @@
     flipped.add(keyOf(id));
     paintList();
     const node = S.cardNode(keyOf(id));
-    node?.scrollIntoView({ block:'center' });
+    S.bringCard(keyOf(id));
     node?.querySelector('.vbody')?.focus({ preventScroll:true });
+  }
+
+  /* v19.9.2, retour du propriétaire (1er janvier 2027) : enregistrer ne vide plus la recherche. Une carte modifiée revient au recto,
+     prête à cocher. Si elle ne répond plus aux filtres, ils restent et la page le dit. Une carte neuve hors filtres les vide, pour être vue. */
+  function reveal(id, edited){
+    build();
+    const seen = AD.filterSortRecipes(cards, state).some(card => String(card.id) === id), y = window.scrollY;
+    if(!seen && !edited) reset();
+    repaint();
+    if(!byId.has(id)) return;
+    if(!edited){ showCard(id); return; }
+    flipped.delete(keyOf(id));
+    paintList();
+    if(!seen){ window.scrollTo(0, y); say('Enregistré. Cette carte ne répond plus à tes filtres.', 4000); return; }
+    const node = S.cardNode(keyOf(id));
+    S.bringCard(keyOf(id));
+    (node?.querySelector('.pickbox input') || node?.querySelector('.front [data-a^="wflip"]'))?.focus({ preventScroll:true });
   }
 
   /* ----- fiche complète ----- */
@@ -217,11 +234,10 @@
         case 'wcopy': {
           const before = new Set(byId.keys());
           if(actions.duplicateRecipe(id) !== true) return true;
-          reset();
-          repaint();
+          build();
           const created = [...byId.keys()].find(other => !before.has(other));
           say('Copie créée');
-          if(created) showCard(created);
+          if(created) reveal(created, false); else repaint();
           return true;
         }
         case 'wdel':
@@ -337,6 +353,6 @@
   // L'ancienne liste a pu être remplie avant l'enregistrement de la vue : elle n'est plus dessinée.
   const legacyList = document.getElementById('recipeList');
   if(legacyList) legacyList.innerHTML = '';
-  S.registerPage('recipes', { show(){ repaint(); }, openRecord(id, back){ build(); if(!byId.has(id)) return; recordBack = !!back; openRecord(id); }, showCard(id){ reset(); repaint(); if(byId.has(id)) showCard(id); } });
+  S.registerPage('recipes', { show(){ repaint(); }, openRecord(id, back){ build(); if(!byId.has(id)) return; recordBack = !!back; openRecord(id); }, showCard(id, edited){ reveal(String(id), !!edited); } });
   refresh();
 })();

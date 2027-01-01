@@ -56,10 +56,10 @@
   let recordOwner = '';
 
   function paintTopbar(){ nav.innerHTML = R.topbar(tabs, activeKey, pack.size); }
-  function say(text){
+  function say(text, delay){
     clearTimeout(timer);
     toast.textContent = text;
-    timer = setTimeout(() => { toast.textContent = ''; }, 1700);
+    timer = setTimeout(() => { toast.textContent = ''; }, delay || 1700);
   }
   function parse(value){
     const parts = String(value || '').split(':');
@@ -131,6 +131,13 @@
   /* v19.1.0 — carte : retournement (maquette v1.5, flipCard), commun aux pages. set : clés retournées de la page ;
      back : fonction qui rend le verso ; after : ajustement après retournement. */
   function cardNode(key){ return [...root.querySelectorAll('.flipcard')].find(node => node.dataset.key === key) || null; }
+  // Fermer une fenêtre rend son entrée d'historique un peu plus tard, et le navigateur remet alors la page où elle était :
+  // la carte est donc replacée à l'écran une seconde fois, après ce retour.
+  function bringCard(key){
+    const place = () => cardNode(key)?.scrollIntoView({ block:'center' });
+    place();
+    if(history.state?.nutriDepth) window.addEventListener('popstate', () => requestAnimationFrame(() => { if(!dlg.open) place(); }), { once:true });
+  }
   function flip(key, on, set, back, after){
     const node = cardNode(key);
     if(on) set.add(key); else set.delete(key);
@@ -321,7 +328,7 @@
 
   const api = window.NutriStudio = {
     host, root, main, dlg, pack, ready, $, say, parse, paintTopbar, openDialog, closeDialog, togglePack, paintBar, focusSearch, handlers, pages,
-    packPicking:false, getActivePage:() => activeKey, recordOwner:() => recordOwner, resolvers, packListeners, guards, leaveGuards, lists, body, editor:null, cardNode, flip, aroundLegacy,
+    packPicking:false, getActivePage:() => activeKey, recordOwner:() => recordOwner, resolvers, packListeners, guards, leaveGuards, lists, body, editor:null, cardNode, bringCard, flip, aroundLegacy,
     // Carte du paquet : chaque page déclare comment retrouver les siennes (resolvers.i, resolvers.r).
     cardByKey(key){ const find = resolvers[String(key).split(':')[0]]; return find ? find(key) : null; },
     registerPage(key, page){ pages[key] = page; if(key === activeKey){ shownKey = ''; syncPage(key); } }
