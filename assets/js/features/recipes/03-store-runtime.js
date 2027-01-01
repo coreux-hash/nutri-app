@@ -135,7 +135,8 @@ function normalizeIngredient(raw){
     carbs:toNum(g),
     fat:toNum(l),
     note:String(raw.note||''),
-    thumb
+    thumb,
+    ...(raw.cookState === 'raw' || raw.cookState === 'cooked' ? { cookState:raw.cookState } : {}) // v19.8.0
   };
 }
 

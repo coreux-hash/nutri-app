@@ -83,6 +83,7 @@
       book.innerHTML = visible.map(card => R.tile(card, { flipped:flipped.has(keyOf(card.id)), inPack:pack.has(keyOf(card.id)), choose:S.menuPick ? S.menuPick.r.has(String(card.id)) : undefined })).join('')
         || (cards.length ? R.recipeEmptyFiltered() : R.recipeEmptyLibrary());
     }
+    S.paintBar(); // v19.9.0
     return publish(source || cards, visible);
   }
   // Mêmes états publiés que l'ancienne liste (features/recipes/04-filter-list-view.js, renderRecipeList).
@@ -297,7 +298,7 @@
           else document.getElementById('btnOpenCreateRecipe')?.click();
           return true;
         }
-        case 'xclear': reset(); repaint(); $('#find')?.focus(); return true;
+        case 'xclear': reset(); repaint(); S.focusSearch(); return true;
       }
       return false;
     }

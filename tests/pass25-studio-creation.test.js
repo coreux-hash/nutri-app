@@ -20,7 +20,7 @@ test('ingrédient : contrat -> brouillon -> objet d’enregistrement, sans perte
   assert.deepEqual(AD.enabledUnits(d), ['ml', 'tbsp']);
   const raw = AD.ingredientRaw(d, 'i5', 'Matières grasses');
   assert.deepEqual(raw, { id:'i5', name:'Huile', categoryId:'matieres_grasses', categoryLabel:'Matières grasses', profile:'liquid', allowedUnits:['g', 'ml', 'tbsp'], defaultUnit:'ml',
-    conversions:{ mlWeightG:0.92, pieceWeightG:0, tbspWeightG:13.5, tspWeightG:0 }, kcal:900, p:0, carbs:0, fat:100, note:'Étiquette', thumb:'data:image/png;base64,AAAA' });
+    conversions:{ mlWeightG:0.92, pieceWeightG:0, tbspWeightG:13.5, tspWeightG:0 }, kcal:900, p:0, carbs:0, fat:100, note:'Étiquette', thumb:'data:image/png;base64,AAAA', cookState:'' }, 'v19.8.0 : état cru ou cuit, non choisi');
   // Même forme que readManual() de l'application.
   const manual = read('assets/js/features/ingredients/02-cards-filters-manual.js');
   const fields = manual.slice(manual.indexOf('function readManual(){'), manual.indexOf('return data;', manual.indexOf('function readManual(){')));

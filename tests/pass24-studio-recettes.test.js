@@ -122,7 +122,7 @@ test('fiche complète : réglage des parts de la maquette, totaux de la v18, bou
 
 test('page, paquet et fiche d’ingrédient ouverte depuis une recette', () => {
   const page = R.recipePage({ layout:1, q:'a"b', catIndex:2, sort:1, categories:[{ key:'autre', label:'Autre' }, { key:'soupes', label:'Soupes' }] }, AD.SORTS);
-  assert.match(page, /data-a="xnew:r" class="primary" >.*Recette<\/button>/);
+  assert.match(page, /data-a="xnew:r" class="primary" >.*<span>Recette<\/span><\/button>/);
   assert.match(page, /<h1>Mes recettes<\/h1>/);
   assert.match(page, /id="find" placeholder="Rechercher une recette…" value="a&quot;b"/);
   assert.match(page, /<select aria-label="Catégorie et filtres" id="group"><option value="0" >Toutes catégories<\/option><option value="1" >Autre<\/option><option value="2" selected>Soupes<\/option><option value="3" >Sans photo<\/option><\/select>/);

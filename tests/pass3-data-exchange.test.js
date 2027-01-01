@@ -13,7 +13,7 @@ const ingredient = {
   id:'ing_lait', name:'Lait entier', categoryId:'liquides_boissons', categoryLabel:'Liquides & boissons',
   profile:'liquid', allowedUnits:['g','ml','tbsp','tsp'], defaultUnit:'ml',
   conversions:{pieceWeightG:0,mlWeightG:1.03,tbspWeightG:15.45,tspWeightG:5.15},
-  kcal:46, p:3.2, carbs:4.8, fat:1.6, thumb:'data:image/png;base64,ING', note:'Étiquette complète',
+  kcal:46, p:3.2, carbs:4.8, fat:1.6, thumb:'data:image/png;base64,ING', note:'Étiquette complète', cookState:'raw',
   sourceId:'source_ing', createdAt:'2026-01-01T08:00:00.000Z', updatedAt:'2026-01-02T09:00:00.000Z'
 };
 

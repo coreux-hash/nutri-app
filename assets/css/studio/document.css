@@ -4,7 +4,7 @@
 @font-face{font-family:M;font-weight:700;src:url(../../fonts/manrope-700.ttf)}
 /* Maquette : html{scroll-padding-top} (un arbre d'ombre n'a pas d'élément html). */
 html{scroll-padding-top:96px}
-@media(max-width:760px){html{scroll-padding-top:80px}}
+@media(max-width:760px){html{scroll-padding-top:150px}}
 /* Pages migrées (Ingrédients, Recettes, Menus depuis la v19.3.0, Échanges depuis la v19.4.0 : les quatre) : fond de la maquette (body{background:#f6f7ef}), ancienne page et ancien bouton + retirés de l'écran. */
 body:is([data-active-page="ingredients"],[data-active-page="recipes"],[data-active-page="menus"],[data-active-page="system"]){background:#f6f7ef}
 /* !important : 09-responsive-cousin-fix.css impose « .top{display:flex !important} », et la navigation pose un style en ligne sur le bouton. */

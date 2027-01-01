@@ -164,7 +164,7 @@ test('rendu de la carte, du verso et de la fiche : balisage de la maquette, text
 test('rendu de la page et de l’Atelier', () => {
   const page = R.menuPage({ layout:1, q:'a"b', filterIndex:2, sort:3, filters:AD.menuFiltersOf([]) }, AD.MENU_SORTS, [{ title:'Modèle <1>', category:'Sport' }]);
   assert.match(page, /<h1>Mes menus<\/h1>/);
-  assert.match(page, /data-a="xnew:m"[^>]*>.*Menu<\/button>/);
+  assert.match(page, /data-a="xnew:m"[^>]*>.*<span>Menu<\/span><\/button>/);
   assert.match(page, /<details class="ideas"><summary>Trouver l’inspiration<\/summary>.*<button data-a="zidea:0"[^>]*><span class="tag">Sport<\/span>Modèle &lt;1>/);
   assert.match(page, /placeholder="Rechercher un menu…" value="a&quot;b"/);
   assert.match(page, /<div class="book dense menus"><\/div>/);

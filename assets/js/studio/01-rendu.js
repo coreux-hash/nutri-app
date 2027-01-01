@@ -56,34 +56,41 @@
   function sharedHead(state){
     const kind = state.kind || 'i';
     return '<div class="inghead"><div class="switch" role="group" aria-label="Affichage">'
-      + [0, 1].map(i => action('view:' + i, modes[i], state.layout === i ? 'active' : '').replace('<button', '<button aria-pressed="' + (state.layout === i) + '"')).join('')
+      + [0, 1].map(i => action('view:' + i, '<span class="vi" aria-hidden="true">' + I(modes[i]) + '</span><span class="vt">' + modes[i] + '</span>', state.layout === i ? 'active' : '').replace('<button', '<button aria-pressed="' + (state.layout === i) + '"')).join('')
       + '</div>'
       + (state.compose ? B('composeback', I('back') + 'Retour recette', 'gold', 'Revenir à la recette avec les ingrédients cochés') : '')
       // v19.4.1 : choix des cartes du paquet dans la bibliothèque (le colis de chaque carte), puis retour à Échanges.
       + (state.pick && !state.compose ? B('packback', I('back') + 'Retour Échanges', 'gold', 'Revenir à Échanges avec les cartes choisies') : '')
-      + action('new:' + kind, I('plus') + HEADS[kind][1], 'primary')
+      + action('new:' + kind, I('plus') + '<span>' + HEADS[kind][1] + '</span>', 'primary')
       + '</div><div class="between heading libtitle"><div><div class="eyebrow">Bibliothèque</div><h1>' + HEADS[kind][0] + '</h1></div></div>'
       // v19.5.0 : choix des cartes d'un moment du menu, depuis l'Atelier (cases à cocher), puis retour à l'Atelier.
       + (state.menuPick ? '<div class="pickbar"><b id="pickinfo" role="status">' + E(state.menuPick) + '</b>'
         + B('menuback', I('back') + 'Retour à l’Atelier', 'gold', 'Revenir à l’Atelier avec les cartes cochées') + '</div>' : '');
   }
+  /* v19.9.0, décisions du propriétaire (1er janvier 2027), smartphone seulement (760 px et moins, voir ajouts.css) :
+     titre, nombre, affichage et loupe dans un bandeau fixe ; les cellules de recherche s'ouvrent sous lui, par deux ;
+     « + » flottant. Au-dessus de 760 px, .libbar ne compte pas (display:contents) et rien ne change. */
+  const barFoot = () => '<div class="barfoot">' + B('libclear', 'Effacer') + B('libclose', 'Voir', 'primary') + '</div>';
+  const libraryBar = html => '<div class="libbar">' + html + B('libsearch', I('search'), 'loupe', 'Rechercher et filtrer') + '<div class="puces"></div></div>';
+  // list : [{ id, label }], filtres actifs, retirables un par un.
+  const barChips = list => list.map(x => B('libdrop:' + x.id, '<span>' + E(x.label) + '</span>' + I('close'), '', 'Retirer le filtre ' + x.label)).join('');
   function controls(state, usageChoices, sorts){
     const filters = ['Toutes catégories', ...state.categories.map(c => c.label), 'Sans photo'];
     return '<div class="bar common"><div class="searchrow"><label class="search">' + I('search')
       + '<input type="search" aria-label="Recherche" id="query" placeholder="Rechercher un ingrédient…" value="' + E(state.q) + '"></label></div>'
       + '<select aria-label="Catégorie et filtres" id="cat">' + opts(filters, state.catIndex) + '</select>'
       + '<select id="sort" aria-label="Tri">' + opts(sorts, state.sort) + '</select>'
-      + '<select id="useChoice" aria-label="Usage culinaire" title="Usage dans les recettes">' + opts(usageChoices, state.use) + '</select></div>';
+      + '<select id="useChoice" aria-label="Usage culinaire" title="Usage dans les recettes">' + opts(usageChoices, state.use) + '</select>' + barFoot() + '</div>';
   }
   function page(state, usageChoices, sorts){
-    return sharedHead(state) + controls(state, usageChoices, sorts)
-      + '<div class="between meta"><b id="num"></b><span>Pour 100 g · P / G / L en g</span></div>'
+    return libraryBar(sharedHead(state) + controls(state, usageChoices, sorts)
+      + '<div class="between meta"><b id="num"></b><span>Pour 100 g · P / G / L en g</span></div>')
       + '<div id="notices"></div>'
       + '<div class="grid ' + (state.layout ? 'compact' : '') + '" id="grid"></div><footer></footer>';
   }
   function countText(shown, total){ return plural(shown, 'ingrédient') + (shown < total ? ' sur ' + total : ''); }
   function emptyFiltered(){ return '<div class="empty">Aucun ingrédient trouvé.' + B('reset', 'Effacer les filtres') + '</div>'; }
-  function emptyLibrary(){ return '<div class="empty">Aucun ingrédient enregistré. Utilise « Ingrédient » pour créer la première carte.</div>'; }
+  function emptyLibrary(){ return '<div class="empty">Aucun ingrédient enregistré. Utilise « + » pour créer la première carte.</div>'; }
 
   /* ----- carte recto / verso ----- */
   function tools(x, inPack){
@@ -137,17 +144,17 @@
     return '<div class="bar common"><div class="searchrow"><label class="search">' + I('search')
       + '<input type="search" aria-label="Recherche" id="find" placeholder="Rechercher une recette…" value="' + E(state.q) + '"></label></div>'
       + '<select aria-label="Catégorie et filtres" id="group">' + opts(filters, state.catIndex) + '</select>'
-      + '<select id="booksort" aria-label="Tri">' + opts(sorts, state.sort) + '</select></div>';
+      + '<select id="booksort" aria-label="Tri">' + opts(sorts, state.sort) + '</select>' + barFoot() + '</div>';
   }
   function recipePage(state, sorts){
-    return sharedHead(Object.assign({}, state, { kind:'r' })) + recipeControls(state, sorts)
-      + '<div class="between meta"><b id="found"></b><span>Par part · P / G / L en g</span></div>'
+    return libraryBar(sharedHead(Object.assign({}, state, { kind:'r' })) + recipeControls(state, sorts)
+      + '<div class="between meta"><b id="found"></b><span>Par part · P / G / L en g</span></div>')
       + '<div id="notices"></div>'
       + '<div class="book ' + (state.layout ? 'dense ' : '') + '"></div><footer></footer>';
   }
   function recipeCountText(shown, total){ return plural(shown, 'recette') + (shown < total ? ' sur ' + total : ''); }
   function recipeEmptyFiltered(){ return '<div class="empty">Aucun résultat.' + action('clear', 'Effacer les filtres') + '</div>'; }
-  function recipeEmptyLibrary(){ return '<div class="empty">Aucune recette enregistrée. Utilise « Recette » pour créer la première carte.</div>'; }
+  function recipeEmptyLibrary(){ return '<div class="empty">Aucune recette enregistrée. Utilise « + » pour créer la première carte.</div>'; }
   // Hors maquette, repris de l'application : une recette dont un ingrédient manque n'affiche pas de valeurs.
   function recipeStats(x){
     // Retour du propriétaire (28 décembre 2026) : mention discrète, en italique, avec ce qu'elle veut dire.
@@ -285,7 +292,7 @@
   function editorRows(list){
     return list.map((r, i) => '<div class="line rline">' + pic(r) + '<div class="grow"><small>'
       // Hors maquette, décision du propriétaire : une ligne dont l'ingrédient manque est signalée et se remplace.
-      + (r.absent ? '<span class="flag bad">Source absente</span>' : E(r.categoryLabel)) + (r.fresh ? ' · <span class="flag new">Ajoutée</span>' : '') + '</small><br><b>' + E(r.name) + '</b>'
+      + (r.absent ? '<span class="flag bad">Source absente</span>' : E(r.categoryLabel) + (r.cookLabel ? ' <em class="cook"><i>·</i> ' + E(r.cookLabel) + '</em>' : '')) + (r.fresh ? ' · <span class="flag new">Ajoutée</span>' : '') + '</small><br><b>' + E(r.name) + '</b>'
       + '<span class="eq" id="eq' + i + '">' + (r.unit !== 'g' && r.grams > 0 ? '= ' + fmt(r.grams) + ' g' : '') + '</span></div>'
       + (r.absent ? A('swap:' + i, 'Remplacer') : '')
       + action('rm:' + i, I('close'), 'icon bare', 'Retirer ' + r.name)
@@ -317,7 +324,11 @@
     if(o.kind === 'i'){
       if(o.step === 0) return prefill(o.pre, o.preOptions) + '<div class="fields">' + field(d, 'name', 'Nom *', true) + field(d, 'categoryId', 'Catégorie', true, o.categories) + photoField(o.preview, !!d.thumb) + '</div>';
       if(o.step === 1) return unitsStep(d, o.enabled);
-      return '<h3>Valeurs pour 100 g</h3><div class="fields">' + keys.map((k, i) => field(d, k, MACRO_LABELS[i] + ' *', false, 'number')).join('') + field(d, 'note', 'Note ou source', true, 'area') + '</div>';
+      // v19.8.0, décision du propriétaire (1er janvier 2027) : cru ou cuit, facultatif, là où se saisissent les valeurs. Deux cases sur une ligne, une seule à la fois.
+      return '<h3>Valeurs pour 100 g</h3><div class="fields">'
+        + (d.profile === 'liquid' ? '' : '<div class="wide cookline" role="group" aria-label="Produit cru ou cuit, facultatif">' + [['raw', 'Cru'], ['cooked', 'Cuit']].map(c => '<label><input type="checkbox" data-ck="' + c[0] + '"' + (o.cookState === c[0] ? ' checked' : '') + '>' + c[1] + '</label>').join('') + '</div>'
+          + '<small class="wide hint">Pèse l’ingrédient dans le même état que ces valeurs.</small>')
+        + keys.map((k, i) => field(d, k, MACRO_LABELS[i] + ' *', false, 'number')).join('') + field(d, 'note', 'Note ou source', true, 'area') + '</div>';
     }
     if(o.step === 0) return '<div class="fields">' + field(d, 'name', 'Nom *', true) + field(d, 'categoryId', 'Catégorie', false, o.categories)
       /* Amendement du propriétaire (27 décembre 2026), repris de la v18 : le champ « Nouvelle catégorie » et sa palette
@@ -336,7 +347,8 @@
     return '<div class="fields">' + field(d, 'prep', 'Préparation', true, 'area', 'Étapes, ordre, cuisson, astuces…')
       // Hors maquette, décision du propriétaire : le scan de la préparation de l'application.
       + '<div class="wide scanprep">' + A('scanprep', 'Scanner la préparation') + '<small id="scanstatus">' + E(o.scanStatus || 'La lecture de la photo demande une connexion.') + '</small><input id="prepfile" type="file" accept="image/*" capture="environment" hidden></div>'
-      + field(d, 'cookedWeight', 'Poids total cuit en g (facultatif)', true, 'number') + '</div>';
+      + field(d, 'cookedWeight', 'Poids total cuit en g (facultatif)', true, 'number')
+      + '<small class="wide hint">Utile si le plat réduit (confiture, compote, sauce) : pèse-le fini, sans le récipient. Change les valeurs pour 100 g, pas celles par part.</small></div>';
   }
   function editorFrame(o){
     const title = (o.editing ? 'Modifier' : 'Créer') + (o.kind === 'r' ? ' une recette' : ' un ingrédient');
@@ -365,17 +377,17 @@
     return '<div class="bar common"><div class="searchrow"><label class="search">' + I('search')
       + '<input type="search" aria-label="Recherche" id="find" placeholder="Rechercher un menu…" value="' + E(state.q) + '"></label></div>'
       + '<select aria-label="Catégorie et filtres" id="group">' + opts(['Toutes catégories', ...state.filters.map(f => f.label)], state.filterIndex) + '</select>'
-      + '<select id="booksort" aria-label="Tri">' + opts(sorts, state.sort) + '</select></div>';
+      + '<select id="booksort" aria-label="Tri">' + opts(sorts, state.sort) + '</select>' + barFoot() + '</div>';
   }
   function menuPage(state, sorts, models){
-    return sharedHead(Object.assign({}, state, { kind:'m' })) + inspirations(models || []) + menuControls(state, sorts)
-      + '<div class="between meta"><b id="found"></b><span>Composition par moment de la journée</span></div>'
+    return libraryBar(sharedHead(Object.assign({}, state, { kind:'m' })) + inspirations(models || []) + menuControls(state, sorts)
+      + '<div class="between meta"><b id="found"></b><span>Composition par moment de la journée</span></div>')
       + '<div id="notices"></div>'
       + '<div class="book ' + (state.layout ? 'dense ' : '') + 'menus"></div><footer></footer>';
   }
   function menuCountText(shown, total){ return plural(shown, 'menu') + (shown < total ? ' sur ' + total : ''); }
   function menuEmptyFiltered(){ return '<div class="empty">Aucun résultat.' + action('clear', 'Effacer les filtres') + '</div>'; }
-  function menuEmptyLibrary(){ return '<div class="empty">Aucun menu enregistré. Utilise « Menu » pour composer le premier.</div>'; }
+  function menuEmptyLibrary(){ return '<div class="empty">Aucun menu enregistré. Utilise « + » pour composer le premier.</div>'; }
   function menuVerso(x){
     const key = keyOf(x);
     return '<div class="vbody" role="button" tabindex="0" aria-label="Retour au recto de ' + E(x.name) + '"><h3>' + E(x.name) + '</h3>'
@@ -638,7 +650,7 @@
       + '<button data-a="wimportapply" class="primary full"' + (r.ok && !o.busy ? '' : ' disabled') + '>Ajouter à ma bibliothèque' + (r.ok ? ' · ' + plural(r.count, 'carte') : '') + '</button>';
   }
 
-  return { I, E, B, A, action, fmt, nf, plural, opts, pic, stats, vline, usageLabel, pips, topbar, sharedHead, controls, page,
+  return { I, E, B, A, action, fmt, nf, plural, opts, pic, stats, vline, usageLabel, pips, topbar, sharedHead, barChips, controls, page,
     countText, emptyFiltered, emptyLibrary, tools, verso, wrap, card, frame, record, packWindow, keyOf,
     cover, field, photoField, photoPreview, photoBlank, unitsStep, prefill, picker, hits, editorRows, editorSummary, editorBody, editorFrame, editorConfirm, STEPS, FIELD_LABELS, ULAB,
     recipeControls, recipePage, recipeCountText, recipeEmptyFiltered, recipeEmptyLibrary, recipeVerso, tile, serving, recipeRecord, suiviLabel,

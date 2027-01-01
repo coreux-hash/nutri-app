@@ -55,7 +55,14 @@ with sync_playwright() as p:
         pg.on('dialog', on_dialog)
         def load():
             pg.goto(URL); pg.wait_for_function('window.NutriStudio'); pg.evaluate('()=>NutriStudio.ready'); pg.wait_for_timeout(300)
-        S = lambda sel: pg.locator('nutri-studio ' + sel)
+        # v19.9.0 : sur smartphone, les cellules de recherche s'ouvrent par la loupe.
+        def S(sel):
+            cell = sel in ('#find', '#query', '#group', '#cat', '#booksort', '#sort', '#useChoice'); phone = pg.viewport_size['width'] <= 760; opened = pg.locator('nutri-studio .libbar.cherche').count()
+            if phone and cell and not opened:
+                pg.locator('nutri-studio [data-a="libsearch"]').click(); pg.wait_for_timeout(100)
+            if phone and opened and not cell:
+                pg.locator('nutri-studio [data-a="libclose"]').click(); pg.wait_for_timeout(250)
+            return pg.locator('nutri-studio ' + sel)
         card = lambda name: pg.locator('nutri-studio .flipcard', has_text=name).first
         q = lambda: pg.evaluate(Q)
         load(); pg.evaluate(SEED, [INGS, RECS, MENUS]); load()

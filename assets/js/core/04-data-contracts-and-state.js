@@ -9,7 +9,7 @@
   const CONTRACTS = Object.freeze({
     ingredient: Object.freeze({
       required: Object.freeze(['id', 'name']),
-      fields: Object.freeze(['id','name','categoryId','categoryLabel','profile','allowedUnits','defaultUnit','conversions','kcal','p','carbs','fat','thumb','note','sourceId','createdAt','updatedAt']),
+      fields: Object.freeze(['id','name','categoryId','categoryLabel','profile','allowedUnits','defaultUnit','conversions','kcal','p','carbs','fat','thumb','note','cookState','sourceId','createdAt','updatedAt']),
       units: Object.freeze(['g','piece','ml','tbsp','tsp'])
     }),
     recipe: Object.freeze({
@@ -100,6 +100,8 @@
     }
     const defaultUnit = text(pick(raw.defaultUnit, raw.default_unit, raw.unitDefault, 'g')).toLowerCase();
     out.defaultUnit = out.allowedUnits.includes(defaultUnit) ? defaultUnit : out.allowedUnits[0];
+    // v19.8.0 — état du produit auquel se rapportent les valeurs : 'raw' (cru), 'cooked' (cuit), ou champ absent. Simple étiquette, aucun calcul.
+    if(raw.cookState === 'raw' || raw.cookState === 'cooked') out.cookState = raw.cookState;
     return copyOptional(out, raw, ['sourceId','createdAt','updatedAt']);
   }
 

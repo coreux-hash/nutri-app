@@ -82,7 +82,14 @@ with sync_playwright() as p:
             pg.goto(URL + '#menus'); pg.reload(); pg.wait_for_function('window.NutriStudio && NutriStudio.pages.menus'); pg.evaluate('()=>NutriStudio.ready'); pg.wait_for_timeout(300)
             if pg.evaluate("()=>NutriStudio.getActivePage()") != 'menus':
                 pg.locator('nutri-studio [data-a="xzone:menus"]').click(); pg.wait_for_timeout(300)
-        S = lambda sel, **kw: pg.locator('nutri-studio ' + sel, **kw)
+        # v19.9.0 : sur smartphone, les cellules de recherche s'ouvrent par la loupe.
+        def S(sel, **kw):
+            cell = sel in ('#find', '#query', '#group', '#cat', '#booksort', '#sort', '#useChoice'); phone = pg.viewport_size['width'] <= 760; opened = pg.locator('nutri-studio .libbar.cherche').count()
+            if phone and cell and not opened:
+                pg.locator('nutri-studio [data-a="libsearch"]').click(); pg.wait_for_timeout(100)
+            if phone and opened and not cell:
+                pg.locator('nutri-studio [data-a="libclose"]').click(); pg.wait_for_timeout(250)
+            return pg.locator('nutri-studio ' + sel, **kw)
         card = lambda name: pg.locator('nutri-studio .book .flipcard', has_text=name).first
         q = lambda: pg.evaluate(Q)
         stored = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('nutriapp.meals.v2'))")
