@@ -1,7 +1,7 @@
-// NutriApp v19.6.6. Une révision par livraison, un cache par périmètre.
+// NutriApp v19.9.1. Une révision par livraison, un cache par périmètre.
 // Incrémenter la révision pour chaque nouvelle version du contenu local.
 const PREFIX = 'nutriapp-shell:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + '19.6.6';
+const CACHE_NAME = PREFIX + '19.9.1';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -33,22 +33,22 @@ const FILES = [
   'assets/css/ui/ingredients/06-ingredient-thumb-visible-fix.css',
   'assets/css/ui/shared/11-archive-to-file.css?v=19.6.3',
   'assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2',
-  'assets/css/studio/document.css?v=19.6.3',
+  'assets/css/studio/document.css?v=19.9.0',
   'assets/css/studio/maquette-v1.8.css?v=19.0.0',
   'assets/css/studio/amendements-maquette.css?v=19.6.6',
-  'assets/css/studio/ajouts.css?v=19.6.5',
+  'assets/css/studio/ajouts.css?v=19.9.1',
   'assets/fonts/manrope-400.ttf',
   'assets/fonts/manrope-700.ttf',
   'assets/js/core/00-image-store.js?v=18.1.9',
   'assets/js/core/00-app-shell.js',
   'assets/js/core/01-dom-refs-and-storage.js',
-  'assets/js/core/04-data-contracts-and-state.js?v=18.1.12',
+  'assets/js/core/04-data-contracts-and-state.js?v=19.8.0',
   'assets/js/core/05-navigation-and-overlays.js?v=18.1.4',
   'assets/js/ui/app/01-filters-shell.js',
   'assets/js/core/02-modal-and-form-runtime.js?v=19.6.3',
   'assets/js/features/ingredients/01-create-modal-and-categories.js',
   'assets/js/features/ingredients/02-cards-filters-manual.js?v=19.2.0',
-  'assets/js/features/ingredients/03-storage-and-backup.js?v=19.6.1',
+  'assets/js/features/ingredients/03-storage-and-backup.js?v=19.8.0',
   'assets/js/features/ingredients/04-page-interactions-detail-thumb.js?v=19.0.0',
   'assets/js/features/ingredients/02-quick-import.js',
   'assets/js/core/03-file-button-bridge.js',
@@ -56,7 +56,7 @@ const FILES = [
   'assets/js/ui/recipes/03-library-bridge.js?v=19.2.1',
   'assets/js/domain/01-recipe-domains.js?v=19.6.1',
   'assets/js/features/recipes/01-recipe-import-ocr.js?v=19.2.0',
-  'assets/js/features/recipes/03-store-runtime.js?v=18.1.12',
+  'assets/js/features/recipes/03-store-runtime.js?v=19.8.0',
   'assets/js/features/recipes/04-filter-list-view.js?v=19.1.0',
   'assets/js/features/recipes/05-scenario-actions-runtime.js?v=19.2.0',
   'assets/js/features/recipes/06-print-init.js?v=18.1.4',
@@ -71,13 +71,13 @@ const FILES = [
   'assets/js/features/shared/02-card-exchange.js?v=19.4.0',
   'assets/js/features/shared/03-archive-to-file.js?v=18.1.2',
   'assets/js/features/shared/04-export-selection.js?v=18.1.2',
-  'assets/js/studio/02-adaptation.js?v=19.6.4',
-  'assets/js/studio/01-rendu.js?v=19.6.4',
-  'assets/js/studio/03-coque.js?v=19.6.6',
-  'assets/js/studio/04-page-ingredients.js?v=19.5.0',
-  'assets/js/studio/05-page-recettes.js?v=19.5.0',
-  'assets/js/studio/06-fenetres-creation.js?v=19.6.4',
-  'assets/js/studio/07-page-menus.js?v=19.6.1',
+  'assets/js/studio/02-adaptation.js?v=19.8.0',
+  'assets/js/studio/01-rendu.js?v=19.9.0',
+  'assets/js/studio/03-coque.js?v=19.9.1',
+  'assets/js/studio/04-page-ingredients.js?v=19.9.0',
+  'assets/js/studio/05-page-recettes.js?v=19.9.0',
+  'assets/js/studio/06-fenetres-creation.js?v=19.8.0',
+  'assets/js/studio/07-page-menus.js?v=19.9.1',
   'assets/js/studio/08-page-echanges.js?v=19.6.3',
 ];
 const absolute = path => new URL(path, self.registration.scope).href;

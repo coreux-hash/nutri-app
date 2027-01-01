@@ -244,6 +244,7 @@
         note
       };
 
+      if(raw.cookState === 'raw' || raw.cookState === 'cooked') out.cookState = raw.cookState; // v19.8.0
       ['sourceId','createdAt','updatedAt'].forEach(key=>{ if(raw[key] !== undefined) out[key] = raw[key]; });
       return out;
     }

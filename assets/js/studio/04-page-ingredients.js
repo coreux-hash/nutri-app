@@ -80,6 +80,7 @@
       })).join('') || (total ? R.emptyFiltered() : R.emptyLibrary());
       fitVersos();
     }
+    S.paintBar(); // v19.9.0
     return publish(source || cards, visible);
   }
   // Mêmes états publiés que l'ancienne grille (02-cards-filters-manual.js, applyIngredientFilters).
@@ -267,7 +268,7 @@
           if(S.editor) S.editor.openIngredient({});
           else if(typeof ns.ui.openCreateModal === 'function'){ ns.ui.openCreateModal(); ns.ui.setCreateMode?.('manual'); }
           return true;
-        case 'reset': reset(); repaint(); $('#query')?.focus(); return true;
+        case 'reset': reset(); repaint(); S.focusSearch(); return true;
         // v19.2.1 — le choix a pu être lancé depuis la fenêtre de recette du Studio : c'est elle qui se rouvre.
         case 'composeback': if(S.editor && S.editor.isParked()) S.editor.resume(); else bridge()?.returnToRecipeModal(); return true;
       }

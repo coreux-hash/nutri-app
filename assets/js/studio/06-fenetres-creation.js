@@ -64,7 +64,7 @@
     const d = describe(row), ing = d.ingredientId ? byId.get(d.ingredientId) : null;
     const labels = ingredientLabels();
     return {
-      name:ing ? ing.name : (row.ingredientName || '—'), categoryLabel:ing ? (labels[ing.categoryId] || '—') : '', thumb:ing && typeof ing.thumb === 'string' && /^data:image\//i.test(ing.thumb) ? ing.thumb : '',
+      name:ing ? ing.name : (row.ingredientName || '—'), categoryLabel:ing ? (labels[ing.categoryId] || '—') : '', cookLabel:ing && !AD.cookStateFromName(ing.name) ? AD.COOK_LABEL[AD.cookStateOf(ing)] || '' : '', thumb:ing && typeof ing.thumb === 'string' && /^data:image\//i.test(ing.thumb) ? ing.thumb : '',
       qty:row.qty || '', unit:row.unit, units:ing ? ['g', ...(Array.isArray(ing.allowedUnits) ? ing.allowedUnits : []).filter(u => u !== 'g' && R.ULAB[u])] : [row.unit === 'g' ? 'g' : row.unit, ...(row.unit === 'g' ? [] : ['g'])],
       grams:d.grams, fresh:fresh.has(row), absent:!ing, swap:swap === index
     };
@@ -90,7 +90,7 @@
   function draw(focus){
     const replaced = Object.values(marks).filter(v => v === 'rep').length;
     const html = R.editorFrame({
-      kind, step, editing:!!origin, draft, enabled:kind === 'i' ? AD.enabledUnits(draft) : [],
+      kind, step, editing:!!origin, draft, enabled:kind === 'i' ? AD.enabledUnits(draft) : [], cookState:kind === 'i' ? AD.draftCookState(draft) : '',
       categories:kind === 'i' ? ingredientCategories() : recipeCategories(), preview:rawPreview(), pre,
       preOptions:{ kind, applied:!!snap, replaced }, total:kind === 'r' ? ingredients().length : 0,
       customCategory:kind === 'r' ? customCategoryLabel() : '', color:newColor, palette:kind === 'r' ? palette() : [], scanStatus
@@ -535,6 +535,12 @@
     }
     if(t.dataset.u !== undefined){ draft.rows[Number(t.dataset.u)].unit = t.value; dirty = true; paintRows(); $('[data-u="' + t.dataset.u + '"]')?.focus(); return; }
     // Changer de profil ou de catégorie de recette change ce que montre l'étape.
+    // v19.8.0 — cru ou cuit : cocher l'un décoche l'autre, décocher ne laisse rien.
+    if(t.dataset.ck !== undefined){
+      draft.cookState = t.checked ? t.dataset.ck : ''; dirty = true;
+      dlg.querySelectorAll('[data-ck]').forEach(box => { box.checked = box.dataset.ck === draft.cookState; });
+      return;
+    }
     if(t.dataset.f === 'profile'){
       if(draft.profile !== 'liquid' && draft.defaultUnit === 'ml') draft.defaultUnit = 'g';
       draw('[data-f="profile"]');

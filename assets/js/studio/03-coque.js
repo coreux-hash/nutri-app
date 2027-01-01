@@ -22,7 +22,7 @@
   if(!host || !R) return;
 
   const root = host.attachShadow({ mode:'open' });
-  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.6.6', 'assets/css/studio/ajouts.css?v=19.6.5'].map(href => {
+  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.6.6', 'assets/css/studio/ajouts.css?v=19.9.1'].map(href => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
@@ -70,6 +70,7 @@
     // La pile de fenêtres passe par l'historique : fermer une fenêtre republie la page en cours.
     // Sans changement de page, on ne redessine rien (le bouton qui doit reprendre le focus resterait sans page).
     if(key === shownKey) return;
+    setSearching(false);
     shownKey = key;
     activeKey = key;
     host.dataset.page = key;
@@ -164,6 +165,74 @@
     return true;
   }
 
+  /* ----- v19.9.0 : bandeau des bibliothèques sur smartphone (rendu : libraryBar) -----
+     La recherche est un panneau sous le bandeau, avec les mêmes cellules. Les pages gardent leur état et leurs règles :
+     retirer un filtre remet la cellule à zéro et émet l'événement habituel. Échap et le bouton Retour passent par la pile centrale. */
+  const phone = matchMedia('(max-width:760px)');
+  let searching = false;
+  const bar = () => main.querySelector('.libbar');
+  const barCells = () => [...main.querySelectorAll('.libbar #query, .libbar #find, .libbar #cat, .libbar #group, .libbar #useChoice')];
+  const cellOn = cell => cell.tagName === 'SELECT' ? cell.selectedIndex > 0 : cell.value.trim() !== '';
+  function emptyCell(cell){
+    if(!cell || !cellOn(cell)) return;
+    if(cell.tagName === 'SELECT') cell.selectedIndex = 0; else cell.value = '';
+    cell.dispatchEvent(new Event(cell.tagName === 'SELECT' ? 'change' : 'input', { bubbles:true }));
+  }
+  function measureBar(){
+    const header = body.querySelector('header'), top = parseFloat(getComputedStyle(header).top) || 0;
+    body.style.setProperty('--navh', Math.max(0, header.offsetHeight + top) + 'px');
+  }
+  // Appelé par chaque page après sa liste.
+  function paintBar(){
+    const box = bar();
+    if(!box) return;
+    measureBar();
+    const active = barCells().filter(cellOn), lens = box.querySelector('.loupe'), count = box.querySelector('.meta b').textContent;
+    box.classList.toggle('cherche', searching);
+    lens.classList.toggle('actif', active.length > 0);
+    lens.setAttribute('aria-expanded', String(searching));
+    box.querySelector('.puces').innerHTML = R.barChips(active.map(cell => ({ id:cell.id, label:cell.tagName === 'SELECT' ? cell.selectedOptions[0].textContent : '« ' + cell.value.trim() + ' »' })));
+    box.querySelector('[data-a="libclose"]').textContent = 'Voir ' + count.replace(/ sur .*/, '');
+    // La liste raccourcit pendant la recherche : revenir à son début, bandeau collé sous les onglets.
+    if(searching && phone.matches){
+      const start = -(parseFloat(getComputedStyle(body.querySelector('header')).top) || 0);
+      if(window.scrollY > start) window.scrollTo(0, start);
+    }
+  }
+  function setSearching(on){
+    on = !!on && !!bar() && phone.matches;
+    if(on === searching) return;
+    searching = on;
+    paintBar();
+    const field = main.querySelector('.libbar input[type="search"]');
+    if(on && field){ field.placeholder = 'Nom…'; field.focus({ preventScroll:true }); } // demi-rangée : l'invite longue serait coupée
+    window.NutriOverlayManager?.sync();
+  }
+  // Panneau fermé, la cellule est masquée : le curseur va sur la loupe.
+  function focusSearch(){
+    const field = main.querySelector('.libbar input[type="search"]');
+    (field?.getClientRects().length ? field : main.querySelector('.loupe'))?.focus({ preventScroll:phone.matches });
+  }
+  window.NutriOverlayManager?.register({
+    id:'librarySearch', element:() => host, visible:() => searching, lockScroll:false, manageA11y:false,
+    close:() => { setSearching(false); main.querySelector('.loupe')?.focus({ preventScroll:true }); }
+  });
+  phone.addEventListener('change', () => { setSearching(false); paintBar(); });
+  window.addEventListener('resize', measureBar);
+  root.addEventListener('click', event => {
+    if(!searching || event.target.closest?.('.libbar .common, .loupe, .puces')) return;
+    // Fermer rend son entrée d'historique, ce qui n'est pas immédiat : l'action touchée est rejouée juste après,
+    // sinon ce retour en arrière annulerait un changement de page.
+    const button = event.target.closest?.('button, a, summary'), level = history.state?.nutriDepth || 0;
+    setSearching(false);
+    if(!button || !level) return;
+    event.preventDefault(); event.stopPropagation();
+    window.addEventListener('popstate', () => setTimeout(() => button.click()), { once:true });
+  }, true);
+  root.addEventListener('keydown', event => {
+    if(searching && event.key === 'Enter' && event.target.matches?.('.libbar input[type="search"]')) setSearching(false);
+  });
+
   root.addEventListener('click', event => {
     const inner = event.composedPath()[0];
     host.lastInner = inner?.closest?.('button, a, input, select, [tabindex]') || host.lastInner;
@@ -180,6 +249,10 @@
         window.scrollTo(0, 0);
         return;
       case 'parcel': openPack(); return;
+      case 'libsearch': setSearching(!searching); return;
+      case 'libclose': setSearching(false); return;
+      case 'libclear': barCells().forEach(emptyCell); return;
+      case 'libdrop': emptyCell(root.getElementById(a.kind)); main.querySelector('.loupe')?.focus({ preventScroll:true }); return;
       case 'close': case 'xcancel': case 'zback': closeDialog(); return;
       case 'zremove': togglePack(a.key); packListeners.forEach(listener => listener(a.key)); openPack(); return;
       // v19.4.1 : « Retour Échanges », affiché sur les pages de la bibliothèque pendant le choix des cartes du paquet.
@@ -247,7 +320,7 @@
   });
 
   const api = window.NutriStudio = {
-    host, root, main, dlg, pack, ready, $, say, parse, paintTopbar, openDialog, closeDialog, togglePack, handlers, pages,
+    host, root, main, dlg, pack, ready, $, say, parse, paintTopbar, openDialog, closeDialog, togglePack, paintBar, focusSearch, handlers, pages,
     packPicking:false, getActivePage:() => activeKey, recordOwner:() => recordOwner, resolvers, packListeners, guards, leaveGuards, lists, body, editor:null, cardNode, flip, aroundLegacy,
     // Carte du paquet : chaque page déclare comment retrouver les siennes (resolvers.i, resolvers.r).
     cardByKey(key){ const find = resolvers[String(key).split(':')[0]]; return find ? find(key) : null; },

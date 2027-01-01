@@ -43,6 +43,21 @@
   function validHex(value){ return /^#[0-9a-fA-F]{6}$/.test(String(value || '')); }
 
   /* ctx : { tone:{main,deep}, usage:{totalRecipes,usedInRecipes,rate,stars}, menus:Number, categoryLabel:String } */
+  /* v19.8.0, décision du propriétaire (1er janvier 2027) : cru ou cuit, dit par le nom (« Carotte, crue », « Croissant (cuit) »)
+     ou choisi dans la fiche (cookState). Le choix l'emporte. Les deux mots dans le nom, « mi-cuit » ou un liquide : rien. */
+  const COOK_LABEL = { raw:'cru', cooked:'cuit' };
+  function cookStateFromName(name){
+    const t = String(name || ''), has = w => new RegExp('(^|[^\\p{L}-])' + w + 'e?s?(?![\\p{L}-])', 'iu').test(t);
+    const raw = has('cru'), cooked = has('cuit');
+    return raw === cooked ? '' : raw ? 'raw' : 'cooked';
+  }
+  function cookStateOf(ing){
+    const x = ing || {};
+    if(x.profile === 'liquid') return '';
+    return COOK_LABEL[x.cookState] ? x.cookState : cookStateFromName(x.name);
+  }
+  // Brouillon : tant que rien n'est choisi (null), la liste montre ce que dit le nom.
+  const draftCookState = draft => draft.cookState == null ? cookStateFromName(draft.name) : draft.cookState;
   function toCard(ing, ctx){
     const c = ctx || {};
     const source = ing && typeof ing === 'object' ? ing : {};
@@ -62,7 +77,7 @@
       catKey: categoryId || ('label:' + categoryLabel),
       kcal: num(source.kcal), p: num(source.p), carbs: num(source.carbs), fat: num(source.fat),
       thumb: thumb.startsWith('data:image') ? thumb : '',
-      profileLabel: String(source.profile || 'solid') === 'liquid' ? 'Liquide' : 'Solide',
+      profileLabel: String(source.profile || 'solid') === 'liquid' ? 'Liquide' : ('Solide ' + (COOK_LABEL[cookStateOf(source)] || '')).trim(),
       unitLabel: UNIT_LABEL[defaultUnit] || defaultUnit || 'g',
       // Une conversion n'est montrée que si l'unité est autorisée et son poids renseigné.
       convs: UNITS.filter(([unit, field]) => allowed.includes(unit) && num(conversions[field]) > 0)
@@ -225,7 +240,7 @@
     UNITS.forEach(([unit, field]) => { units[unit] = { on:allowed.includes(unit), weight:num(conv[field]) > 0 ? text(conv[field]) : '' }; });
     const draft = {
       id:text(x.id), name:text(x.name), categoryId:text(x.categoryId), thumb:typeof x.thumb === 'string' && /^data:image\//i.test(x.thumb) ? x.thumb : '',
-      profile:x.profile === 'liquid' ? 'liquid' : 'solid', defaultUnit:allowed.includes(x.defaultUnit) ? x.defaultUnit : 'g', units, note:readableNote(x.note)
+      profile:x.profile === 'liquid' ? 'liquid' : 'solid', defaultUnit:allowed.includes(x.defaultUnit) ? x.defaultUnit : 'g', units, note:readableNote(x.note), cookState:COOK_LABEL[x.cookState] ? x.cookState : null
     };
     MACROS.forEach(k => { draft[k] = x[k] == null || x[k] === '' ? '' : text(x[k]); });
     return draft;
@@ -243,7 +258,9 @@
     return {
       id:text(id), name:text(draft.name).trim() || 'Ingrédient', categoryId:text(draft.categoryId), categoryLabel:categoryLabel || '—',
       profile:draft.profile === 'liquid' ? 'liquid' : 'solid', allowedUnits, defaultUnit:allowedUnits.includes(draft.defaultUnit) ? draft.defaultUnit : 'g',
-      conversions, kcal:value('kcal'), p:value('p'), carbs:value('carbs'), fat:value('fat'), note:text(draft.note).trim(), thumb:text(draft.thumb)
+      conversions, kcal:value('kcal'), p:value('p'), carbs:value('carbs'), fat:value('fat'), note:text(draft.note).trim(), thumb:text(draft.thumb),
+      // '' efface un ancien choix. Un état que le nom dit déjà n'est pas écrit : la fiche garde sa forme.
+      cookState:draft.profile !== 'liquid' && COOK_LABEL[draft.cookState] && draft.cookState !== cookStateFromName(draft.name) ? draft.cookState : ''
     };
   }
   // Contrôles de saisie de la maquette (valid). Rend le message, ou '' si l'étape est bonne.
@@ -642,7 +659,7 @@
   return { UNITS, UNIT_LABEL, DEFAULT_TONE, NO_PHOTO, USAGE_CHOICES, SORTS, DEFAULT_SORT,
     norm, mixWithCream, toCard, matchesUsage, matchesQuery, filterSort, isFiltered, categoriesOf, directUses,
     RECIPE_SOFT, prepLabel, toRecipeCard, matchesRecipeQuery, filterSortRecipes, recipeCategoriesOf, stepPortion,
-    MACROS, parseNumber, ingredientDraft, enabledUnits, ingredientRaw, checkIngredient, recipeDraft, recipeFields, recipeBaseRows,
+    MACROS, parseNumber, ingredientDraft, COOK_LABEL, cookStateFromName, cookStateOf, draftCookState, enabledUnits, ingredientRaw, checkIngredient, recipeDraft, recipeFields, recipeBaseRows,
     checkRecipe, uniqueName, proposal, stepQuantity,
     MENU_TONE, MENU_TONES, MENU_NEUTRAL, menuTone, menuToneFrom, hexToHsv, hsvToHex, MENU_LANES, MENU_LANE_LABELS, MENU_STATUS, MENU_SORTS, MENU_CATEGORIES, MENU_KIND, MENU_KIND_LABEL, CATALOG_PAGE,
     menuRows, menuKpis, menuCovers, toMenuCard, menuFiltersOf, filterSortMenus, menuDraft, seedDraft, addDraftLine, moveDraftLine,

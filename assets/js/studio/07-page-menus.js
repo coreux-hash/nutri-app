@@ -78,6 +78,9 @@
   /* ----- page ----- */
   function paintPage(){
     main.innerHTML = R.menuPage({ layout:state.layout, q:state.q, filterIndex:filterIndex(), sort:state.sort, filters, pick:!!S.packPicking }, AD.MENU_SORTS, models);
+    // v19.9.0, décision du propriétaire (1er janvier 2027) : sur smartphone, l'inspiration passe sous la liste ; sans aucun menu, ouverte et au-dessus du message (v19.9.1).
+    const ideas = $('.ideas');
+    if(mobile.matches && ideas){ (cards.length ? $('.book') : $('.libbar')).after(ideas); ideas.open = !cards.length; }
     paintNotices();
   }
   function paintFilters(){
@@ -92,6 +95,7 @@
       book.innerHTML = visible.map(card => R.menuTile(card, { flipped:flipped.has(keyOf(card.id)), inPack:pack.has(keyOf(card.id)) })).join('')
         || (cards.length ? R.menuEmptyFiltered() : R.menuEmptyLibrary());
     }
+    S.paintBar(); // v19.9.0
     return publish(source || [...menus.values()], visible);
   }
   // Mêmes états publiés que l'ancienne bibliothèque (ui/menus/02-menus-studio.js, filterLibrary).
@@ -413,6 +417,7 @@
   }
   S.leaveGuards.push(target => (shown() && bench && !S.menuPick ? leave(target) : true)); // v19.5.0 : l'aller-retour du choix des cartes ne quitte pas l'Atelier
   mobile.addEventListener('change', () => {
+    if(!bench && shown()) repaint();
     if(!bench || !shown()) return;
     closeTray();
     const side = $('#sidebox');
@@ -626,7 +631,7 @@
         }
         case 'xview': state.layout = Number(a.kind) ? 1 : 0; repaint(); root.querySelector('[data-a="xview:' + state.layout + '"]')?.focus(); return true;
         case 'xnew': openBench(AD.menuDraft(null, false), '', false); return true;
-        case 'xclear': reset(); repaint(); $('#find')?.focus(); return true;
+        case 'xclear': reset(); repaint(); S.focusSearch(); return true;
       }
       return false;
     }

@@ -74,7 +74,14 @@ with sync_playwright() as p:
             pg.goto(URL + '#recipes' if tab else URL); pg.reload(); pg.wait_for_function('window.NutriStudio'); pg.evaluate('()=>NutriStudio.ready'); pg.wait_for_timeout(300)
             if pg.evaluate("()=>NutriStudio.getActivePage()") != 'recipes':
                 pg.locator('nutri-studio [data-a="xzone:recipes"]').click(); pg.wait_for_timeout(300)
-        S = lambda sel: pg.locator('nutri-studio ' + sel)
+        # v19.9.0 : sur smartphone, les cellules de recherche s'ouvrent par la loupe.
+        def S(sel):
+            cell = sel in ('#find', '#query', '#group', '#cat', '#booksort', '#sort', '#useChoice'); phone = pg.viewport_size['width'] <= 760; opened = pg.locator('nutri-studio .libbar.cherche').count()
+            if phone and cell and not opened:
+                pg.locator('nutri-studio [data-a="libsearch"]').click(); pg.wait_for_timeout(100)
+            if phone and opened and not cell:
+                pg.locator('nutri-studio [data-a="libclose"]').click(); pg.wait_for_timeout(250)
+            return pg.locator('nutri-studio ' + sel)
         card = lambda name: pg.locator('nutri-studio .book .flipcard', has_text=name).first
         q = lambda: pg.evaluate(Q)
         stored = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('nutriapp.recipes.v2'))")
@@ -106,7 +113,7 @@ with sync_playwright() as p:
         S('#find').fill('zzz'); pg.wait_for_timeout(150); a3 = q()
         rec(tag, 'R07 recherche : étiquette (« express »), catégorie (« petit »), aucun résultat', a1['noms'] == ['Salade tomate avocat'] and a1['compte'] == '1 recette sur 3' and len(a2['noms']) == 1 and 'Aucun résultat' in a3['vide'], f"{a1['compte']} / {a2['noms']} / {a3['vide'][:30]}")
         S('[data-a="xclear"]').click(); pg.wait_for_timeout(200); s = q()
-        rec(tag, 'R08 « Effacer les filtres » : 3 recettes, focus sur la recherche', len(s['noms']) == 3 and s['focus'] == 'find', s['focus'])
+        rec(tag, 'R08 « Effacer les filtres » : 3 recettes, focus sur la recherche', len(s['noms']) == 3 and s['focus'] in ('find', 'libsearch'), s['focus'])
         S('#group').select_option(label='Soupes'); pg.wait_for_timeout(150); c1 = q()
         S('#group').select_option(label='Sans photo'); pg.wait_for_timeout(150); c2 = q()
         S('#group').select_option(index=0)
