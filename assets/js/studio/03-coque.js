@@ -22,7 +22,7 @@
   if(!host || !R) return;
 
   const root = host.attachShadow({ mode:'open' });
-  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.4.8', 'assets/css/studio/ajouts.css?v=19.6.5'].map(href => {
+  const sheets = ['assets/css/studio/maquette-v1.8.css?v=19.0.0', 'assets/css/studio/amendements-maquette.css?v=19.6.6', 'assets/css/studio/ajouts.css?v=19.6.5'].map(href => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;

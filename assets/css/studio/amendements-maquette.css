@@ -69,7 +69,8 @@
    1. Largeur minimale d'une colonne abaissée à 340 px (maquette : 386 px pour les recettes, 380 et 395 px en Compact) : à 768 px,
       deux colonnes de 355 à 359 px au lieu d'une carte de 728 px. Aux largeurs 1024, 1460 et 1900 px, le nombre de colonnes ne change pas.
    2. De 501 à 723 px, là où une seule colonne tient, la carte est plafonnée à 480 px et centrée. */
-.book:not(.menus):not(.dense){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+/* v19.6.6 : auto-fill, une rangée incomplète garde la largeur de carte d’une rangée pleine. */
+.book:not(.menus):not(.dense){grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .book.dense{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 @media(min-width:761px){.grid.compact{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
 @media(min-width:501px) and (max-width:760px){.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}}

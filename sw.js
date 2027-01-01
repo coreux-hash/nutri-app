@@ -1,7 +1,7 @@
-// NutriApp v19.6.5. Une révision par livraison, un cache par périmètre.
+// NutriApp v19.6.6. Une révision par livraison, un cache par périmètre.
 // Incrémenter la révision pour chaque nouvelle version du contenu local.
 const PREFIX = 'nutriapp-shell:' + self.registration.scope + ':';
-const CACHE_NAME = PREFIX + '19.6.5';
+const CACHE_NAME = PREFIX + '19.6.6';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -35,7 +35,7 @@ const FILES = [
   'assets/css/ui/shared/12-exchange-hub-and-export.css?v=18.1.2',
   'assets/css/studio/document.css?v=19.6.3',
   'assets/css/studio/maquette-v1.8.css?v=19.0.0',
-  'assets/css/studio/amendements-maquette.css?v=19.4.8',
+  'assets/css/studio/amendements-maquette.css?v=19.6.6',
   'assets/css/studio/ajouts.css?v=19.6.5',
   'assets/fonts/manrope-400.ttf',
   'assets/fonts/manrope-700.ttf',
@@ -73,7 +73,7 @@ const FILES = [
   'assets/js/features/shared/04-export-selection.js?v=18.1.2',
   'assets/js/studio/02-adaptation.js?v=19.6.4',
   'assets/js/studio/01-rendu.js?v=19.6.4',
-  'assets/js/studio/03-coque.js?v=19.6.5',
+  'assets/js/studio/03-coque.js?v=19.6.6',
   'assets/js/studio/04-page-ingredients.js?v=19.5.0',
   'assets/js/studio/05-page-recettes.js?v=19.5.0',
   'assets/js/studio/06-fenetres-creation.js?v=19.6.4',
